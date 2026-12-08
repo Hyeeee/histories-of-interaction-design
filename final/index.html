@@ -1,0 +1,1588 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paper Pottery Wheel</title>
+<style>
+:root{
+  --bg:#17120f; --ink:#f3ebe2; --muted:#b5a89c; --faint:#7d7067;
+  --line:rgba(243,235,226,.14); --panel:rgba(30,23,19,.72);
+  --done:#9fd3b4; --now:#ffcf8a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0}
+#glow{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(60% 55% at 50% 58%,rgba(255,120,40,.55),rgba(160,40,10,.25) 55%,rgba(20,5,0,.6));mix-blend-mode:screen;transition:opacity .2s}
+.panel{position:fixed;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px}
+#title{top:22px;left:24px;padding:16px 18px;width:250px}
+#title h1{font-size:18px;font-weight:600;letter-spacing:.2px}
+#title p{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45}
+#steps{list-style:none;margin-top:14px;display:grid;gap:6px}
+#steps li{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--faint);padding:7px 10px;border-radius:9px;transition:all .25s}
+#steps li .dot{width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor;flex:none}
+#steps li small{margin-left:auto;font-size:11px;opacity:.8}
+#steps li.now{color:var(--now);background:rgba(255,207,138,.08)}
+#steps li.done{color:var(--done)}
+#steps li.done .dot{background:currentColor}
+#steps li.active{background:rgba(255,255,255,.07)}
+#cam{top:22px;right:24px;width:248px;padding:12px}
+#cam .view{position:relative;width:224px;height:168px;border-radius:9px;overflow:hidden;background:#0d0a08}
+#cam canvas{width:100%;height:100%;transform:scaleX(-1);display:block}
+#cam .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;color:var(--faint);text-align:center;padding:16px;line-height:1.5}
+#cam button{margin-top:10px;width:100%}
+#seen{margin-top:8px;font-size:11.5px;color:var(--muted);min-height:15px}
+button{font:inherit;font-size:13px;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:9px;padding:9px 12px;cursor:pointer}
+button:hover{background:rgba(255,255,255,.14)}
+#hint{left:50%;bottom:30px;transform:translateX(-50%);padding:13px 22px;font-size:15px;text-align:center;max-width:min(560px,80vw);transition:opacity .3s}
+#keys{right:24px;bottom:24px;padding:12px;width:248px}
+#keys .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#keys button{padding:7px 4px;font-size:11.5px;line-height:1.25}
+#keys button b{display:block;font-size:10px;color:var(--faint);font-weight:500}
+#keys .row{display:flex;gap:6px;margin-top:8px}
+#keys .row button{flex:1}
+#keys h3{font-size:11px;font-weight:500;color:var(--faint);margin-bottom:8px;letter-spacing:.3px}
+#done{position:fixed;left:50%;top:13%;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity 1s;pointer-events:none}
+#done h2{font-size:30px;font-weight:300;letter-spacing:.5px}
+#done p{font-size:13px;color:var(--muted);margin-top:6px}
+@media (max-width:900px){#keys,#cam{display:none}}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="glow"></div>
+
+<div id="title" class="panel">
+  <h1>Paper Pottery Wheel</h1>
+  <p>Paper tools under a webcam shape a pot on screen</p>
+  <ol id="steps">
+    <li data-s="clay"><span class="dot"></span>Clay<small>drop</small></li>
+    <li data-s="wheel"><span class="dot"></span>Wheel<small>turn</small></li>
+    <li data-s="hands"><span class="dot"></span>Hands<small>lift</small></li>
+    <li data-s="rib"><span class="dot"></span>Rib<small>tilt</small></li>
+    <li data-s="glaze"><span class="dot"></span>Glaze<small>pour</small></li>
+    <li data-s="kiln"><span class="dot"></span>Kiln<small>cover</small></li>
+  </ol>
+</div>
+
+<div id="cam" class="panel">
+  <div class="view"><canvas id="vc" width="320" height="240"></canvas><div class="ph" id="ph">Webcam looks down at the wheel base. Tools are read by their markers.</div></div>
+  <button id="startCam">Start camera</button>
+  <div id="seen"></div>
+  <a href="pottery-tool-cards.pdf" target="_blank" style="display:block;margin-top:6px;font-size:11px;color:var(--faint)">Print the tool cards (PDF, 100%)</a>
+</div>
+
+<div id="keys" class="panel">
+  <h3>No camera? Hold a key or button</h3>
+  <div class="grid">
+    <button data-k="1">Clay<b>1</b></button>
+    <button data-k="2">Wheel<b>2</b></button>
+    <button data-k="3">Hands<b>3</b></button>
+    <button data-k="4">Rib narrow<b>4</b></button>
+    <button data-k="5">Rib wide<b>5</b></button>
+    <button data-k="6">Celadon<b>6</b></button>
+    <button data-k="7">Snow white<b>7</b></button>
+    <button data-k="8">Tenmoku<b>8</b></button>
+    <button data-k="9">Kiln<b>9</b></button>
+  </div>
+  <div class="row"><button id="reset">Start over<b style="display:inline;margin-left:6px;color:var(--faint);font-size:10px">0</b></button><button id="save">Save image</button></div>
+</div>
+
+<div id="hint" class="panel">Start the camera, or hold 1 to drop the clay</div>
+<div id="done"><h2>Your piece is finished</h2><p id="doneSub"></p></div>
+
+<!-- js-aruco (Juan Mellado, MIT), same library as the week 3 paper controller -->
+<script>/*
+Copyright (c) 2011 Juan Mellado
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+*/
+
+/*
+References:
+- "OpenCV: Open Computer Vision Library"
+  http://sourceforge.net/projects/opencvlibrary/
+- "Stack Blur: Fast But Goodlooking"
+  http://incubator.quasimondo.com/processing/fast_blur_deluxe.php
+*/
+
+var CV = CV || {};
+
+CV.Image = function(width, height, data){
+  this.width = width || 0;
+  this.height = height || 0;
+  this.data = data || [];
+};
+
+CV.grayscale = function(imageSrc, imageDst){
+  var src = imageSrc.data, dst = imageDst.data, len = src.length,
+      i = 0, j = 0;
+
+  for (; i < len; i += 4){
+    dst[j ++] =
+      (src[i] * 0.299 + src[i + 1] * 0.587 + src[i + 2] * 0.114 + 0.5) & 0xff;
+  }
+  
+  imageDst.width = imageSrc.width;
+  imageDst.height = imageSrc.height;
+  
+  return imageDst;
+};
+
+CV.threshold = function(imageSrc, imageDst, threshold){
+  var src = imageSrc.data, dst = imageDst.data,
+      len = src.length, tab = [], i;
+
+  for (i = 0; i < 256; ++ i){
+    tab[i] = i <= threshold? 0: 255;
+  }
+
+  for (i = 0; i < len; ++ i){
+    dst[i] = tab[ src[i] ];
+  }
+
+  imageDst.width = imageSrc.width;
+  imageDst.height = imageSrc.height;
+
+  return imageDst;
+};
+
+CV.adaptiveThreshold = function(imageSrc, imageDst, kernelSize, threshold){
+  var src = imageSrc.data, dst = imageDst.data, len = src.length, tab = [], i;
+
+  CV.stackBoxBlur(imageSrc, imageDst, kernelSize);
+
+  for (i = 0; i < 768; ++ i){
+    tab[i] = (i - 255 <= -threshold)? 255: 0;
+  }
+
+  for (i = 0; i < len; ++ i){
+    dst[i] = tab[ src[i] - dst[i] + 255 ];
+  }
+
+  imageDst.width = imageSrc.width;
+  imageDst.height = imageSrc.height;
+  
+  return imageDst;
+};
+
+CV.otsu = function(imageSrc){
+  var src = imageSrc.data, len = src.length, hist = [],
+      threshold = 0, sum = 0, sumB = 0, wB = 0, wF = 0, max = 0,
+      mu, between, i;
+
+  for (i = 0; i < 256; ++ i){
+    hist[i] = 0;
+  }
+  
+  for (i = 0; i < len; ++ i){
+    hist[ src[i] ] ++;
+  }
+
+  for (i = 0; i < 256; ++ i){
+    sum += hist[i] * i;
+  }
+
+  for (i = 0; i < 256; ++ i){
+    wB += hist[i];
+    if (0 !== wB){
+    
+      wF = len - wB;
+      if (0 === wF){
+        break;
+      }
+
+      sumB += hist[i] * i;
+      
+      mu = (sumB / wB) - ( (sum - sumB) / wF );
+
+      between = wB * wF * mu * mu;
+      
+      if (between > max){
+        max = between;
+        threshold = i;
+      }
+    }
+  }
+
+  return threshold;
+};
+
+CV.stackBoxBlurMult =
+  [1, 171, 205, 293, 57, 373, 79, 137, 241, 27, 391, 357, 41, 19, 283, 265];
+
+CV.stackBoxBlurShift =
+  [0, 9, 10, 11, 9, 12, 10, 11, 12, 9, 13, 13, 10, 9, 13, 13];
+
+CV.BlurStack = function(){
+  this.color = 0;
+  this.next = null;
+};
+
+CV.stackBoxBlur = function(imageSrc, imageDst, kernelSize){
+  var src = imageSrc.data, dst = imageDst.data,
+      height = imageSrc.height, width = imageSrc.width,
+      heightMinus1 = height - 1, widthMinus1 = width - 1,
+      size = kernelSize + kernelSize + 1, radius = kernelSize + 1,
+      mult = CV.stackBoxBlurMult[kernelSize],
+      shift = CV.stackBoxBlurShift[kernelSize],
+      stack, stackStart, color, sum, pos, start, p, x, y, i;
+
+  stack = stackStart = new CV.BlurStack();
+  for (i = 1; i < size; ++ i){
+    stack = stack.next = new CV.BlurStack();
+  }
+  stack.next = stackStart;
+
+  pos = 0;
+
+  for (y = 0; y < height; ++ y){
+    start = pos;
+    
+    color = src[pos];
+    sum = radius * color;
+    
+    stack = stackStart;
+    for (i = 0; i < radius; ++ i){
+      stack.color = color;
+      stack = stack.next;
+    }
+    for (i = 1; i < radius; ++ i){
+      stack.color = src[pos + i];
+      sum += stack.color;
+      stack = stack.next;
+    }
+  
+    stack = stackStart;
+    for (x = 0; x < width; ++ x){
+      dst[pos ++] = (sum * mult) >>> shift;
+      
+      p = x + radius;
+      p = start + (p < widthMinus1? p: widthMinus1);
+      sum -= stack.color - src[p];
+      
+      stack.color = src[p];
+      stack = stack.next;
+    }
+  }
+
+  for (x = 0; x < width; ++ x){
+    pos = x;
+    start = pos + width;
+    
+    color = dst[pos];
+    sum = radius * color;
+    
+    stack = stackStart;
+    for (i = 0; i < radius; ++ i){
+      stack.color = color;
+      stack = stack.next;
+    }
+    for (i = 1; i < radius; ++ i){
+      stack.color = dst[start];
+      sum += stack.color;
+      stack = stack.next;
+      
+      start += width;
+    }
+    
+    stack = stackStart;
+    for (y = 0; y < height; ++ y){
+      dst[pos] = (sum * mult) >>> shift;
+      
+      p = y + radius;
+      p = x + ( (p < heightMinus1? p: heightMinus1) * width );
+      sum -= stack.color - dst[p];
+      
+      stack.color = dst[p];
+      stack = stack.next;
+      
+      pos += width;
+    }
+  }
+
+  return imageDst;
+};
+
+CV.gaussianBlur = function(imageSrc, imageDst, imageMean, kernelSize){
+  var kernel = CV.gaussianKernel(kernelSize);
+
+  imageDst.width = imageSrc.width;
+  imageDst.height = imageSrc.height;
+  
+  imageMean.width = imageSrc.width;
+  imageMean.height = imageSrc.height;
+
+  CV.gaussianBlurFilter(imageSrc, imageMean, kernel, true);
+  CV.gaussianBlurFilter(imageMean, imageDst, kernel, false);
+
+  return imageDst;
+};
+
+CV.gaussianBlurFilter = function(imageSrc, imageDst, kernel, horizontal){
+  var src = imageSrc.data, dst = imageDst.data,
+      height = imageSrc.height, width = imageSrc.width,
+      pos = 0, limit = kernel.length >> 1,
+      cur, value, i, j, k;
+      
+  for (i = 0; i < height; ++ i){
+    
+    for (j = 0; j < width; ++ j){
+      value = 0.0;
+    
+      for (k = -limit; k <= limit; ++ k){
+
+        if (horizontal){
+          cur = pos + k;
+          if (j + k < 0){
+            cur = pos;
+          }
+          else if (j + k >= width){
+            cur = pos;
+          }
+        }else{
+          cur = pos + (k * width);
+          if (i + k < 0){
+            cur = pos;
+          }
+          else if (i + k >= height){
+            cur = pos;
+          }
+        }
+
+        value += kernel[limit + k] * src[cur];
+      }
+    
+      dst[pos ++] = horizontal? value: (value + 0.5) & 0xff;
+    }
+  }
+
+  return imageDst;
+};
+
+CV.gaussianKernel = function(kernelSize){
+  var tab =
+    [ [1],
+      [0.25, 0.5, 0.25],
+      [0.0625, 0.25, 0.375, 0.25, 0.0625],
+      [0.03125, 0.109375, 0.21875, 0.28125, 0.21875, 0.109375, 0.03125] ],
+    kernel = [], center, sigma, scale2X, sum, x, i;
+
+  if ( (kernelSize <= 7) && (kernelSize % 2 === 1) ){
+    kernel = tab[kernelSize >> 1];
+  }else{
+    center = (kernelSize - 1.0) * 0.5;
+    sigma = 0.8 + (0.3 * (center - 1.0) );
+    scale2X = -0.5 / (sigma * sigma);
+    sum = 0.0;
+    for (i = 0; i < kernelSize; ++ i){
+      x = i - center;
+      sum += kernel[i] = Math.exp(scale2X * x * x);
+    }
+    sum = 1 / sum;
+    for (i = 0; i < kernelSize; ++ i){
+      kernel[i] *= sum;
+    }  
+  }
+
+  return kernel;
+};
+
+CV.findContours = function(imageSrc, binary){
+  var width = imageSrc.width, height = imageSrc.height, contours = [],
+      src, deltas, pos, pix, nbd, outer, hole, i, j;
+  
+  src = CV.binaryBorder(imageSrc, binary);
+
+  deltas = CV.neighborhoodDeltas(width + 2);
+
+  pos = width + 3;
+  nbd = 1;
+
+  for (i = 0; i < height; ++ i, pos += 2){
+  
+    for (j = 0; j < width; ++ j, ++ pos){
+      pix = src[pos];
+
+      if (0 !== pix){
+        outer = hole = false;
+
+        if (1 === pix && 0 === src[pos - 1]){
+          outer = true;
+        }
+        else if (pix >= 1 && 0 === src[pos + 1]){
+          hole = true;
+        }
+
+        if (outer || hole){
+          ++ nbd;
+          
+          contours.push( CV.borderFollowing(src, pos, nbd, {x: j, y: i}, hole, deltas) );
+        }
+      }
+    }
+  }  
+
+  return contours;
+};
+
+CV.borderFollowing = function(src, pos, nbd, point, hole, deltas){
+  var contour = [], pos1, pos3, pos4, s, s_end, s_prev;
+
+  contour.hole = hole;
+      
+  s = s_end = hole? 0: 4;
+  do{
+    s = (s - 1) & 7;
+    pos1 = pos + deltas[s];
+    if (src[pos1] !== 0){
+      break;
+    }
+  }while(s !== s_end);
+  
+  if (s === s_end){
+    src[pos] = -nbd;
+    contour.push( {x: point.x, y: point.y} );
+
+  }else{
+    pos3 = pos;
+    s_prev = s ^ 4;
+
+    while(true){
+      s_end = s;
+    
+      do{
+        pos4 = pos3 + deltas[++ s];
+      }while(src[pos4] === 0);
+      
+      s &= 7;
+      
+      if ( ( (s - 1) >>> 0) < (s_end >>> 0) ){
+        src[pos3] = -nbd;
+      }
+      else if (src[pos3] === 1){
+        src[pos3] = nbd;
+      }
+
+      contour.push( {x: point.x, y: point.y} );
+      
+      s_prev = s;
+
+      point.x += CV.neighborhood[s][0];
+      point.y += CV.neighborhood[s][1];
+
+      if ( (pos4 === pos) && (pos3 === pos1) ){
+        break;
+      }
+      
+      pos3 = pos4;
+      s = (s + 4) & 7;
+    }
+  }
+
+  return contour;
+};
+
+CV.neighborhood = 
+  [ [1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0], [-1, 1], [0, 1], [1, 1] ];
+
+CV.neighborhoodDeltas = function(width){
+  var deltas = [], len = CV.neighborhood.length, i = 0;
+  
+  for (; i < len; ++ i){
+    deltas[i] = CV.neighborhood[i][0] + (CV.neighborhood[i][1] * width);
+  }
+  
+  return deltas.concat(deltas);
+};
+
+CV.approxPolyDP = function(contour, epsilon){
+  var slice = {start_index: 0, end_index: 0},
+      right_slice = {start_index: 0, end_index: 0},
+      poly = [], stack = [], len = contour.length,
+      pt, start_pt, end_pt, dist, max_dist, le_eps,
+      dx, dy, i, j, k;
+  
+  epsilon *= epsilon;
+  
+  k = 0;
+  
+  for (i = 0; i < 3; ++ i){
+    max_dist = 0;
+    
+    k = (k + right_slice.start_index) % len;
+    start_pt = contour[k];
+    if (++ k === len) {k = 0;}
+  
+    for (j = 1; j < len; ++ j){
+      pt = contour[k];
+      if (++ k === len) {k = 0;}
+    
+      dx = pt.x - start_pt.x;
+      dy = pt.y - start_pt.y;
+      dist = dx * dx + dy * dy;
+
+      if (dist > max_dist){
+        max_dist = dist;
+        right_slice.start_index = j;
+      }
+    }
+  }
+
+  if (max_dist <= epsilon){
+    poly.push( {x: start_pt.x, y: start_pt.y} );
+
+  }else{
+    slice.start_index = k;
+    slice.end_index = (right_slice.start_index += slice.start_index);
+  
+    right_slice.start_index -= right_slice.start_index >= len? len: 0;
+    right_slice.end_index = slice.start_index;
+    if (right_slice.end_index < right_slice.start_index){
+      right_slice.end_index += len;
+    }
+    
+    stack.push( {start_index: right_slice.start_index, end_index: right_slice.end_index} );
+    stack.push( {start_index: slice.start_index, end_index: slice.end_index} );
+  }
+
+  while(stack.length !== 0){
+    slice = stack.pop();
+    
+    end_pt = contour[slice.end_index % len];
+    start_pt = contour[k = slice.start_index % len];
+    if (++ k === len) {k = 0;}
+    
+    if (slice.end_index <= slice.start_index + 1){
+      le_eps = true;
+    
+    }else{
+      max_dist = 0;
+
+      dx = end_pt.x - start_pt.x;
+      dy = end_pt.y - start_pt.y;
+      
+      for (i = slice.start_index + 1; i < slice.end_index; ++ i){
+        pt = contour[k];
+        if (++ k === len) {k = 0;}
+        
+        dist = Math.abs( (pt.y - start_pt.y) * dx - (pt.x - start_pt.x) * dy);
+
+        if (dist > max_dist){
+          max_dist = dist;
+          right_slice.start_index = i;
+        }
+      }
+      
+      le_eps = max_dist * max_dist <= epsilon * (dx * dx + dy * dy);
+    }
+    
+    if (le_eps){
+      poly.push( {x: start_pt.x, y: start_pt.y} );
+
+    }else{
+      right_slice.end_index = slice.end_index;
+      slice.end_index = right_slice.start_index;
+
+      stack.push( {start_index: right_slice.start_index, end_index: right_slice.end_index} );
+      stack.push( {start_index: slice.start_index, end_index: slice.end_index} );
+    }
+  }
+  
+  return poly;
+};
+
+CV.warp = function(imageSrc, imageDst, contour, warpSize){
+  var src = imageSrc.data, dst = imageDst.data,
+      width = imageSrc.width, height = imageSrc.height,
+      pos = 0,
+      sx1, sx2, dx1, dx2, sy1, sy2, dy1, dy2, p1, p2, p3, p4,
+      m, r, s, t, u, v, w, x, y, i, j;
+  
+  m = CV.getPerspectiveTransform(contour, warpSize - 1);
+
+  r = m[8];
+  s = m[2];
+  t = m[5];
+  
+  for (i = 0; i < warpSize; ++ i){
+    r += m[7];
+    s += m[1];
+    t += m[4];
+
+    u = r;
+    v = s;
+    w = t;
+    
+    for (j = 0; j < warpSize; ++ j){
+      u += m[6];
+      v += m[0];
+      w += m[3];
+
+      x = v / u;
+      y = w / u;
+
+      sx1 = x >>> 0;
+      sx2 = (sx1 === width - 1)? sx1: sx1 + 1;
+      dx1 = x - sx1;
+      dx2 = 1.0 - dx1;
+
+      sy1 = y >>> 0;
+      sy2 = (sy1 === height - 1)? sy1: sy1 + 1;
+      dy1 = y - sy1;
+      dy2 = 1.0 - dy1;
+
+      p1 = p2 = sy1 * width;
+      p3 = p4 = sy2 * width;
+
+      dst[pos ++] = 
+        (dy2 * (dx2 * src[p1 + sx1] + dx1 * src[p2 + sx2]) +
+         dy1 * (dx2 * src[p3 + sx1] + dx1 * src[p4 + sx2]) ) & 0xff;
+
+    }
+  }
+
+  imageDst.width = warpSize;
+  imageDst.height = warpSize;
+
+  return imageDst;
+};
+
+CV.getPerspectiveTransform = function(src, size){
+  var rq = CV.square2quad(src);
+  
+  rq[0] /= size;
+  rq[1] /= size;
+  rq[3] /= size;
+  rq[4] /= size;
+  rq[6] /= size;
+  rq[7] /= size;
+  
+  return rq;
+};
+
+CV.square2quad = function(src){
+  var sq = [], px, py, dx1, dx2, dy1, dy2, den;
+  
+  px = src[0].x - src[1].x + src[2].x - src[3].x;
+  py = src[0].y - src[1].y + src[2].y - src[3].y;
+  
+  if (0 === px && 0 === py){
+    sq[0] = src[1].x - src[0].x;
+    sq[1] = src[2].x - src[1].x;
+    sq[2] = src[0].x;
+    sq[3] = src[1].y - src[0].y;
+    sq[4] = src[2].y - src[1].y;
+    sq[5] = src[0].y;
+    sq[6] = 0;
+    sq[7] = 0;
+    sq[8] = 1;
+
+  }else{
+    dx1 = src[1].x - src[2].x;
+    dx2 = src[3].x - src[2].x;
+    dy1 = src[1].y - src[2].y;
+    dy2 = src[3].y - src[2].y;
+    den = dx1 * dy2 - dx2 * dy1;
+  
+    sq[6] = (px * dy2 - dx2 * py) / den;
+    sq[7] = (dx1 * py - px * dy1) / den;
+    sq[8] = 1;
+    sq[0] = src[1].x - src[0].x + sq[6] * src[1].x;
+    sq[1] = src[3].x - src[0].x + sq[7] * src[3].x;
+    sq[2] = src[0].x;
+    sq[3] = src[1].y - src[0].y + sq[6] * src[1].y;
+    sq[4] = src[3].y - src[0].y + sq[7] * src[3].y;
+    sq[5] = src[0].y;
+  }
+
+  return sq;
+};
+
+CV.isContourConvex = function(contour){
+  var orientation = 0, convex = true,
+      len = contour.length, i = 0, j = 0,
+      cur_pt, prev_pt, dxdy0, dydx0, dx0, dy0, dx, dy;
+
+  prev_pt = contour[len - 1];
+  cur_pt = contour[0];
+
+  dx0 = cur_pt.x - prev_pt.x;
+  dy0 = cur_pt.y - prev_pt.y;
+
+  for (; i < len; ++ i){
+    if (++ j === len) {j = 0;}
+
+    prev_pt = cur_pt;
+    cur_pt = contour[j];
+
+    dx = cur_pt.x - prev_pt.x;
+    dy = cur_pt.y - prev_pt.y;
+    dxdy0 = dx * dy0;
+    dydx0 = dy * dx0;
+
+    orientation |= dydx0 > dxdy0? 1: (dydx0 < dxdy0? 2: 3);
+
+    if (3 === orientation){
+        convex = false;
+        break;
+    }
+
+    dx0 = dx;
+    dy0 = dy;
+  }
+
+  return convex;
+};
+
+CV.perimeter = function(poly){
+  var len = poly.length, i = 0, j = len - 1,
+      p = 0.0, dx, dy;
+
+  for (; i < len; j = i ++){
+    dx = poly[i].x - poly[j].x;
+    dy = poly[i].y - poly[j].y;
+    
+    p += Math.sqrt(dx * dx + dy * dy) ;
+  }
+
+  return p;
+};
+
+CV.minEdgeLength = function(poly){
+  var len = poly.length, i = 0, j = len - 1, 
+      min = Infinity, d, dx, dy;
+
+  for (; i < len; j = i ++){
+    dx = poly[i].x - poly[j].x;
+    dy = poly[i].y - poly[j].y;
+
+    d = dx * dx + dy * dy;
+
+    if (d < min){
+      min = d;
+    }
+  }
+  
+  return Math.sqrt(min);
+};
+
+CV.countNonZero = function(imageSrc, square){
+  var src = imageSrc.data, height = square.height, width = square.width,
+      pos = square.x + (square.y * imageSrc.width),
+      span = imageSrc.width - width,
+      nz = 0, i, j;
+  
+  for (i = 0; i < height; ++ i){
+
+    for (j = 0; j < width; ++ j){
+    
+      if ( 0 !== src[pos ++] ){
+        ++ nz;
+      }
+    }
+    
+    pos += span;
+  }
+
+  return nz;
+};
+
+CV.binaryBorder = function(imageSrc, dst){
+  var src = imageSrc.data, height = imageSrc.height, width = imageSrc.width,
+      posSrc = 0, posDst = 0, i, j;
+
+  for (j = -2; j < width; ++ j){
+    dst[posDst ++] = 0;
+  }
+
+  for (i = 0; i < height; ++ i){
+    dst[posDst ++] = 0;
+    
+    for (j = 0; j < width; ++ j){
+      dst[posDst ++] = (0 === src[posSrc ++]? 0: 1);
+    }
+    
+    dst[posDst ++] = 0;
+  }
+
+  for (j = -2; j < width; ++ j){
+    dst[posDst ++] = 0;
+  }
+  
+  return dst;
+};
+</script>
+<script>/*
+Copyright (c) 2011 Juan Mellado
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+*/
+
+/*
+References:
+- "ArUco: a minimal library for Augmented Reality applications based on OpenCv"
+  http://www.uco.es/investiga/grupos/ava/node/26
+*/
+
+var AR = AR || {};
+
+AR.Marker = function(id, corners){
+  this.id = id;
+  this.corners = corners;
+};
+
+AR.Detector = function(){
+  this.grey = new CV.Image();
+  this.thres = new CV.Image();
+  this.homography = new CV.Image();
+  this.binary = [];
+  this.contours = [];
+  this.polys = [];
+  this.candidates = [];
+};
+
+AR.Detector.prototype.detect = function(image){
+  CV.grayscale(image, this.grey);
+  CV.adaptiveThreshold(this.grey, this.thres, 2, 7);
+  
+  this.contours = CV.findContours(this.thres, this.binary);
+
+  this.candidates = this.findCandidates(this.contours, image.width * 0.20, 0.05, 10);
+  this.candidates = this.clockwiseCorners(this.candidates);
+  this.candidates = this.notTooNear(this.candidates, 10);
+
+  return this.findMarkers(this.grey, this.candidates, 49);
+};
+
+AR.Detector.prototype.findCandidates = function(contours, minSize, epsilon, minLength){
+  var candidates = [], len = contours.length, contour, poly, i;
+
+  this.polys = [];
+  
+  for (i = 0; i < len; ++ i){
+    contour = contours[i];
+
+    if (contour.length >= minSize){
+      poly = CV.approxPolyDP(contour, contour.length * epsilon);
+
+      this.polys.push(poly);
+
+      if ( (4 === poly.length) && ( CV.isContourConvex(poly) ) ){
+
+        if ( CV.minEdgeLength(poly) >= minLength){
+          candidates.push(poly);
+        }
+      }
+    }
+  }
+
+  return candidates;
+};
+
+AR.Detector.prototype.clockwiseCorners = function(candidates){
+  var len = candidates.length, dx1, dx2, dy1, dy2, swap, i;
+
+  for (i = 0; i < len; ++ i){
+    dx1 = candidates[i][1].x - candidates[i][0].x;
+    dy1 = candidates[i][1].y - candidates[i][0].y;
+    dx2 = candidates[i][2].x - candidates[i][0].x;
+    dy2 = candidates[i][2].y - candidates[i][0].y;
+
+    if ( (dx1 * dy2 - dy1 * dx2) < 0){
+      swap = candidates[i][1];
+      candidates[i][1] = candidates[i][3];
+      candidates[i][3] = swap;
+    }
+  }
+
+  return candidates;
+};
+
+AR.Detector.prototype.notTooNear = function(candidates, minDist){
+  var notTooNear = [], len = candidates.length, dist, dx, dy, i, j, k;
+
+  for (i = 0; i < len; ++ i){
+  
+    for (j = i + 1; j < len; ++ j){
+      dist = 0;
+      
+      for (k = 0; k < 4; ++ k){
+        dx = candidates[i][k].x - candidates[j][k].x;
+        dy = candidates[i][k].y - candidates[j][k].y;
+      
+        dist += dx * dx + dy * dy;
+      }
+      
+      if ( (dist / 4) < (minDist * minDist) ){
+      
+        if ( CV.perimeter( candidates[i] ) < CV.perimeter( candidates[j] ) ){
+          candidates[i].tooNear = true;
+        }else{
+          candidates[j].tooNear = true;
+        }
+      }
+    }
+  }
+
+  for (i = 0; i < len; ++ i){
+    if ( !candidates[i].tooNear ){
+      notTooNear.push( candidates[i] );
+    }
+  }
+
+  return notTooNear;
+};
+
+AR.Detector.prototype.findMarkers = function(imageSrc, candidates, warpSize){
+  var markers = [], len = candidates.length, candidate, marker, i;
+
+  for (i = 0; i < len; ++ i){
+    candidate = candidates[i];
+
+    CV.warp(imageSrc, this.homography, candidate, warpSize);
+  
+    CV.threshold(this.homography, this.homography, CV.otsu(this.homography) );
+
+    marker = this.getMarker(this.homography, candidate);
+    if (marker){
+      markers.push(marker);
+    }
+  }
+  
+  return markers;
+};
+
+AR.Detector.prototype.getMarker = function(imageSrc, candidate){
+  var width = (imageSrc.width / 7) >>> 0,
+      minZero = (width * width) >> 1,
+      bits = [], rotations = [], distances = [],
+      square, pair, inc, i, j;
+
+  for (i = 0; i < 7; ++ i){
+    inc = (0 === i || 6 === i)? 1: 6;
+    
+    for (j = 0; j < 7; j += inc){
+      square = {x: j * width, y: i * width, width: width, height: width};
+      if ( CV.countNonZero(imageSrc, square) > minZero){
+        return null;
+      }
+    }
+  }
+
+  for (i = 0; i < 5; ++ i){
+    bits[i] = [];
+
+    for (j = 0; j < 5; ++ j){
+      square = {x: (j + 1) * width, y: (i + 1) * width, width: width, height: width};
+      
+      bits[i][j] = CV.countNonZero(imageSrc, square) > minZero? 1: 0;
+    }
+  }
+
+  rotations[0] = bits;
+  distances[0] = this.hammingDistance( rotations[0] );
+  
+  pair = {first: distances[0], second: 0};
+  
+  for (i = 1; i < 4; ++ i){
+    rotations[i] = this.rotate( rotations[i - 1] );
+    distances[i] = this.hammingDistance( rotations[i] );
+    
+    if (distances[i] < pair.first){
+      pair.first = distances[i];
+      pair.second = i;
+    }
+  }
+
+  if (0 !== pair.first){
+    return null;
+  }
+
+  return new AR.Marker(
+    this.mat2id( rotations[pair.second] ), 
+    this.rotate2(candidate, 4 - pair.second) );
+};
+
+AR.Detector.prototype.hammingDistance = function(bits){
+  var ids = [ [1,0,0,0,0], [1,0,1,1,1], [0,1,0,0,1], [0,1,1,1,0] ],
+      dist = 0, sum, minSum, i, j, k;
+
+  for (i = 0; i < 5; ++ i){
+    minSum = Infinity;
+    
+    for (j = 0; j < 4; ++ j){
+      sum = 0;
+
+      for (k = 0; k < 5; ++ k){
+          sum += bits[i][k] === ids[j][k]? 0: 1;
+      }
+
+      if (sum < minSum){
+        minSum = sum;
+      }
+    }
+
+    dist += minSum;
+  }
+
+  return dist;
+};
+
+AR.Detector.prototype.mat2id = function(bits){
+  var id = 0, i;
+  
+  for (i = 0; i < 5; ++ i){
+    id <<= 1;
+    id |= bits[i][1];
+    id <<= 1;
+    id |= bits[i][3];
+  }
+
+  return id;
+};
+
+AR.Detector.prototype.rotate = function(src){
+  var dst = [], len = src.length, i, j;
+  
+  for (i = 0; i < len; ++ i){
+    dst[i] = [];
+    for (j = 0; j < src[i].length; ++ j){
+      dst[i][j] = src[src[i].length - j - 1][i];
+    }
+  }
+
+  return dst;
+};
+
+AR.Detector.prototype.rotate2 = function(src, rotation){
+  var dst = [], len = src.length, i;
+  
+  for (i = 0; i < len; ++ i){
+    dst[i] = src[ (rotation + i) % len ];
+  }
+
+  return dst;
+};
+</script>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// ------------------------------------------------------------
+// 1. Marker IDs printed on the paper tools
+// ------------------------------------------------------------
+const ID = { base:10, clay:11, wheel:12, hands:13, rib:14, celadon:15, white:16, tenmoku:17, kiln:18 };
+const GLAZES = {
+  celadon:{ name:'Celadon', color:new THREE.Color('#8fbfa6') },
+  white:  { name:'Snow white', color:new THREE.Color('#efebe3') },
+  tenmoku:{ name:'Tenmoku', color:new THREE.Color('#3d2116') },
+};
+const WET = new THREE.Color('#7a422b'), BISQUE = new THREE.Color('#d39a76');
+
+// ------------------------------------------------------------
+// 2. The making state (everything the scene draws comes from here)
+// ------------------------------------------------------------
+const S = {
+  clay:false, drop:0,          // clay on the wheel, drop animation 0..1
+  speed:0,                     // wheel speed 0..1
+  center:0,                    // how centered the clay is 0..1
+  pull:0,                      // how far the walls are pulled up 0..1
+  flare:0, flareT:0,           // -1 narrow neck .. 1 wide bowl
+  glaze:null, cover:0, from:WET.clone(),
+  fire:0, fired:false,
+  shaped:false,
+};
+// what each tool is doing this frame (from the camera or from keys)
+const use = { clay:false, wheel:0, hands:0, ribT:null, glaze:null, kiln:false };
+
+// ------------------------------------------------------------
+// 3. Three.js scene: warm studio, wheel head, clay
+// ------------------------------------------------------------
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias:true, preserveDrawingBuffer:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#17120f');
+scene.fog = new THREE.Fog('#17120f', 14, 30);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.35;
+
+const camera = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(0, 6.2, 10.5);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1.3, 0);
+controls.enableDamping = true; controls.enablePan = false;
+controls.minDistance = 6; controls.maxDistance = 16;
+controls.maxPolarAngle = Math.PI * 0.47;
+
+scene.add(new THREE.HemisphereLight('#ffe3c4', '#2a1a12', 0.55));
+const key = new THREE.SpotLight('#ffe1bd', 120, 30, 0.55, 0.6, 1.6);
+key.position.set(4, 10, 5); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0004;
+scene.add(key);
+const rim = new THREE.DirectionalLight('#9fb4ff', 0.7); rim.position.set(-6, 4, -6); scene.add(rim);
+const fireLight = new THREE.PointLight('#ff6a24', 0, 14, 1.5); fireLight.position.set(0, 2.2, 1.6); scene.add(fireLight);
+
+// table
+const table = new THREE.Mesh(new THREE.CircleGeometry(14, 64), new THREE.MeshStandardMaterial({ color:'#3a2a20', roughness:0.9 }));
+table.rotation.x = -Math.PI / 2; table.position.y = -0.9; table.receiveShadow = true; scene.add(table);
+
+// wheel: body, splash pan, head
+const metal = new THREE.MeshStandardMaterial({ color:'#8f8a84', metalness:0.85, roughness:0.35 });
+const body = new THREE.Mesh(new THREE.CylinderGeometry(2.9, 3.1, 0.75, 64), new THREE.MeshStandardMaterial({ color:'#d9d2c7', roughness:0.6 }));
+body.position.y = -0.52; body.castShadow = body.receiveShadow = true; scene.add(body);
+const pan = new THREE.Mesh(new THREE.TorusGeometry(2.75, 0.12, 12, 80), new THREE.MeshStandardMaterial({ color:'#cfc6b9', roughness:0.5 }));
+pan.rotation.x = Math.PI / 2; pan.position.y = -0.1; scene.add(pan);
+const wheel = new THREE.Group(); scene.add(wheel);
+const head = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, 0.16, 72), metal);
+head.position.y = -0.08; head.receiveShadow = true; wheel.add(head);
+// marks on the head so you can see it spin
+for (let i = 0; i < 3; i++) {
+  const m = new THREE.Mesh(new THREE.TorusGeometry(0.6 + i * 0.55, 0.012, 6, 90), new THREE.MeshStandardMaterial({ color:'#5f5a55', roughness:0.5 }));
+  m.rotation.x = Math.PI / 2; m.position.y = 0.005; wheel.add(m);
+}
+const notch = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.02, 0.08), new THREE.MeshStandardMaterial({ color:'#d9b48a' }));
+notch.position.set(1.7, 0.01, 0); wheel.add(notch);
+
+// clay: a lathe shape rebuilt whenever the profile changes
+const clayMat = new THREE.MeshPhysicalMaterial({ vertexColors:true, roughness:0.85, metalness:0, clearcoat:0, clearcoatRoughness:0.25, emissive:new THREE.Color('#ff5a1f'), emissiveIntensity:0 });
+const clay = new THREE.Mesh(new THREE.BufferGeometry(), clayMat);
+clay.castShadow = true; clay.receiveShadow = true; clay.visible = false; wheel.add(clay);
+
+// helpers that appear while a tool is in use
+const skin = new THREE.MeshStandardMaterial({ color:'#e8c2a6', roughness:0.7, transparent:true, opacity:0.0 });
+const handL = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.7, 6, 12), skin);
+const handR = handL.clone(); scene.add(handL, handR);
+const ribTool = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.05, 32, 1, false, 0, Math.PI), new THREE.MeshStandardMaterial({ color:'#c99d68', roughness:0.6, transparent:true, opacity:0 }));
+ribTool.rotation.z = Math.PI / 2; scene.add(ribTool);
+const streamMat = new THREE.MeshPhysicalMaterial({ color:'#fff', roughness:0.15, clearcoat:1, transparent:true, opacity:0 });
+const stream = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 1, 16, 1, true), streamMat); scene.add(stream);
+
+// ------------------------------------------------------------
+// 4. Clay profile: a lump that opens into a pot
+// ------------------------------------------------------------
+const N = 56;
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+function lumpPoint(u) {
+  const R = 0.95, H = 1.05;
+  if (u < 0.1) return [lerp(0.001, R, u / 0.1), 0];
+  if (u < 0.6) { const a = (u - 0.1) / 0.5 * Math.PI / 2; return [Math.max(0.02, R * Math.pow(Math.cos(a), 0.85)), H * Math.pow(Math.sin(a), 0.9)]; }
+  return [lerp(0.02, 0.001, (u - 0.6) / 0.4), H - 0.02 * (u - 0.6)];
+}
+function potPoint(u, p, f) {
+  const h = lerp(1.05, 3.3, p), rb = lerp(0.95, 0.78, p), w = 0.11, floor = 0.22;
+  const rTop = rb * (1 + 0.62 * f);
+  const belly = 0.26 * (f < 0 ? 1 + (-f) * 0.9 : 1 - f * 0.7);
+  const r = t => rb * (1 - t) + rTop * t + rb * belly * Math.sin(Math.PI * Math.min(1, t * 1.05)) * p;
+  if (u < 0.1) return [lerp(0.001, rb, u / 0.1), 0];
+  if (u < 0.55) { const t = (u - 0.1) / 0.45; return [r(t), h * t]; }
+  if (u < 0.6) { const a = (u - 0.55) / 0.05 * Math.PI; return [r(1) - w / 2 + Math.cos(a) * w / 2, h + Math.sin(a) * 0.05]; }
+  if (u < 0.92) { const t = 1 - (u - 0.6) / 0.32; return [Math.max(0.03, r(t) - w), Math.max(floor, h * t)]; }
+  return [lerp(Math.max(0.03, r(0) - w), 0.001, (u - 0.92) / 0.08), floor];
+}
+let lastKey = '';
+function rebuildClay() {
+  const p = S.pull, f = S.flare, wob = (1 - S.center) * (S.clay ? 1 : 0);
+  const open = smooth(0, 0.25, p);
+  const k = [p.toFixed(3), f.toFixed(3), wob.toFixed(3)].join();
+  if (k === lastKey) return; lastKey = k;
+  const pts = [];
+  for (let i = 0; i < N; i++) {
+    const u = i / (N - 1), a = lumpPoint(u), b = potPoint(u, p, f);
+    pts.push(new THREE.Vector2(lerp(a[0], b[0], open), lerp(a[1], b[1], open)));
+  }
+  const g = new THREE.LatheGeometry(pts, 96);
+  const pos = g.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), ang = Math.atan2(z, x);
+    const s = 1 + wob * (0.09 * Math.sin(3 * ang + y * 2.2) + 0.05 * Math.sin(5 * ang - y));
+    pos.setX(i, x * s + wob * 0.16); pos.setZ(i, z * s);
+  }
+  g.computeVertexNormals();
+  g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(pos.count * 3), 3));
+  clay.geometry.dispose(); clay.geometry = g;
+  paintGlaze(true);
+}
+function paintGlaze(force) {
+  const g = clay.geometry, pos = g.attributes.position, col = g.attributes.color;
+  if (!col) return;
+  const base = S.fired && !S.glaze ? BISQUE : WET;
+  const top = S.glaze ? GLAZES[S.glaze].color : base;
+  const hMax = lerp(1.05, 3.3, S.pull) + 0.06;
+  const c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i), ang = Math.atan2(pos.getZ(i), pos.getX(i));
+    const drip = 0.07 * Math.sin(ang * 7) + 0.04 * Math.sin(ang * 13 + 1);
+    const line = 1 - S.cover * 1.15 + drip;
+    const m = S.glaze ? smooth(line - 0.03, line + 0.03, y / hMax) : 0;
+    c.copy(S.glaze ? S.from : base).lerp(top, m);
+    if (S.fired && S.glaze) c.multiplyScalar(0.92);
+    col.setXYZ(i, c.r, c.g, c.b);
+  }
+  col.needsUpdate = true;
+}
+
+// ------------------------------------------------------------
+// 5. Sound, made in the browser (no files)
+// ------------------------------------------------------------
+let ac = null, chans = {};
+function noiseBuf() {
+  const b = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  return b;
+}
+function chan(type, freq, q) {
+  const src = ac.createBufferSource(); src.buffer = noiseBuf(); src.loop = true;
+  const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+  const g = ac.createGain(); g.gain.value = 0;
+  src.connect(f).connect(g).connect(ac.destination); src.start();
+  return { g, f };
+}
+function startAudio() {
+  if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 40;
+  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 220;
+  const g = ac.createGain(); g.gain.value = 0; o.connect(lp).connect(g).connect(ac.destination); o.start();
+  chans.motor = { g, o };
+  chans.wet = chan('bandpass', 700, 1.2);
+  chans.scrape = chan('bandpass', 2600, 3);
+  chans.pour = chan('bandpass', 1300, 2.5);
+  chans.fire = chan('lowpass', 420, 0.7);
+  // quiet studio room tone so the space never feels dead
+  const amb = ac.createGain(); amb.gain.value = 0; amb.connect(ac.destination);
+  amb.gain.setTargetAtTime(0.035, ac.currentTime, 2);
+  [110, 164.8, 220.5].forEach((fq, i) => {
+    const o2 = ac.createOscillator(); o2.type = 'sine'; o2.frequency.value = fq;
+    const g2 = ac.createGain(); g2.gain.value = 0.5 / (i + 1);
+    const lfo = ac.createOscillator(); lfo.frequency.value = 0.05 + i * 0.03;
+    const lg = ac.createGain(); lg.gain.value = 0.25 / (i + 1); lfo.connect(lg).connect(g2.gain); lfo.start();
+    o2.connect(g2).connect(amb); o2.start();
+  });
+  const room = chan('lowpass', 300, 0.5); room.g.gain.value = 0.02;
+}
+function blip(f) {
+  if (!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.type = 'triangle'; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.08, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.55);
+}
+function setLevel(c, v) { if (c) c.g.gain.setTargetAtTime(v, ac.currentTime, 0.08); }
+function thud() {
+  if (!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.25);
+  g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+  o.connect(g).connect(ac.destination); o.start(); o.stop(t + 0.4);
+}
+function chime() {
+  if (!ac) return;
+  [880, 1320, 1760].forEach((f, i) => {
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * 0.12;
+    o.type = 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.4);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 2.5);
+  });
+}
+function crackle() {
+  if (!ac || Math.random() > 0.08) return;
+  const b = ac.createBufferSource(); b.buffer = noiseBuf();
+  const g = ac.createGain(), t = ac.currentTime; g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+  b.connect(g).connect(ac.destination); b.start(t, Math.random()); b.stop(t + 0.06);
+}
+
+// ------------------------------------------------------------
+// 6. Camera + markers (js-aruco, same as week 3)
+// ------------------------------------------------------------
+const video = document.createElement('video'); video.playsInline = true; video.muted = true;
+const vc = document.getElementById('vc'), vx = vc.getContext('2d', { willReadFrequently:true });
+const detector = new AR.Detector();
+let camOn = false;
+const NAMES = { 10:'Wheel base', 11:'Clay', 12:'Wheel', 13:'Hands', 14:'Rib', 15:'Celadon', 16:'Snow white', 17:'Tenmoku', 18:'Kiln' };
+const track = {}; // per id: last angle, first size, last seen time
+
+document.getElementById('startCam').addEventListener('click', e => {
+  startAudio();
+  e.target.disabled = true; e.target.textContent = 'Starting...';
+  navigator.mediaDevices.getUserMedia({ video:{ width:640, height:480 } }).then(stream => {
+    video.srcObject = stream;
+    video.onloadedmetadata = () => { video.play(); camOn = true; document.getElementById('ph').style.display = 'none'; e.target.textContent = 'Camera is on'; };
+  }).catch(() => { e.target.textContent = 'No camera, use the keys'; });
+});
+
+const angleOf = m => Math.atan2(m.corners[1].y - m.corners[0].y, m.corners[1].x - m.corners[0].x);
+const sizeOf = m => { let s = 0; for (let i = 0; i < 4; i++) { const a = m.corners[i], b = m.corners[(i + 1) % 4]; s += Math.hypot(a.x - b.x, a.y - b.y); } return s / 4; };
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+
+function readCamera(now) {
+  if (!camOn || video.readyState < 2) return null;
+  vx.drawImage(video, 0, 0, vc.width, vc.height);
+  const ms = detector.detect(vx.getImageData(0, 0, vc.width, vc.height));
+  const out = { clay:false, wheel:0, hands:0, ribT:null, glaze:null, kiln:false };
+  ms.forEach(m => {
+    vx.beginPath(); vx.moveTo(m.corners[0].x, m.corners[0].y);
+    for (let i = 1; i < 4; i++) vx.lineTo(m.corners[i].x, m.corners[i].y);
+    vx.closePath(); vx.lineWidth = 3; vx.strokeStyle = '#ffcf8a'; vx.stroke();
+    const t = track[m.id] || (track[m.id] = {});
+    const ang = angleOf(m), size = sizeOf(m);
+    if (!t.seen || now - t.seen > 800) { t.ang0 = ang; t.size0 = size; t.ang = ang; }
+    t.seen = now;
+    if (m.id === ID.clay) out.clay = true;
+    if (m.id === ID.wheel) { out.wheel = Math.min(1, Math.abs(wrap(ang - t.ang)) * 6); }
+    if (m.id === ID.hands) { out.hands = clamp((size / t.size0 - 1) / 0.6, 0, 1) + 0.0001; }
+    if (m.id === ID.rib) { out.ribT = clamp(-wrap(ang - t.ang0) / 0.9, -1, 1); }
+    if (m.id === ID.celadon) out.glaze = 'celadon';
+    if (m.id === ID.white) out.glaze = 'white';
+    if (m.id === ID.tenmoku) out.glaze = 'tenmoku';
+    if (m.id === ID.kiln) out.kiln = true;
+    t.ang = ang;
+  });
+  document.getElementById('seen').textContent = ms.length ? 'Seeing ' + ms.map(m => NAMES[m.id] || 'ID ' + m.id).join(', ') : 'No tools seen';
+  return out;
+}
+
+// ------------------------------------------------------------
+// 7. Keys and buttons (hold to use), for demos without a camera
+// ------------------------------------------------------------
+const held = new Set();
+function press(k, on) {
+  startAudio();
+  if (k === '0' && on) return resetAll();
+  on ? held.add(k) : held.delete(k);
+  document.querySelectorAll(`[data-k="${k}"]`).forEach(b => b.classList.toggle('active', on));
+}
+addEventListener('keydown', e => { if (!e.repeat) press(e.key, true); });
+addEventListener('keyup', e => press(e.key, false));
+document.querySelectorAll('[data-k]').forEach(b => {
+  const k = b.dataset.k;
+  b.addEventListener('pointerdown', () => press(k, true));
+  ['pointerup', 'pointerleave'].forEach(ev => b.addEventListener(ev, () => press(k, false)));
+});
+let keyHands = 0;
+function readKeys(dt) {
+  const out = { clay:held.has('1'), wheel:held.has('2') ? 1 : 0, hands:0, ribT:null, glaze:null, kiln:held.has('9') };
+  keyHands = held.has('3') ? Math.min(1, keyHands + dt * 0.28) : 0;
+  if (held.has('3')) out.hands = Math.max(keyHands, S.pull + 0.0001);
+  if (held.has('4')) out.ribT = -1; if (held.has('5')) out.ribT = 1;
+  if (held.has('6')) out.glaze = 'celadon'; if (held.has('7')) out.glaze = 'white'; if (held.has('8')) out.glaze = 'tenmoku';
+  return out;
+}
+document.getElementById('reset').addEventListener('click', resetAll);
+document.getElementById('save').addEventListener('click', () => {
+  const a = document.createElement('a'); a.download = 'my-pot.png'; a.href = renderer.domElement.toDataURL('image/png'); a.click();
+});
+
+function resetAll() {
+  Object.assign(S, { clay:false, drop:0, speed:0, center:0, pull:0, flare:0, flareT:0, glaze:null, cover:0, from:WET.clone(), fire:0, fired:false, shaped:false });
+  clay.visible = false; lastKey = ''; clayMat.roughness = 0.85; clayMat.clearcoat = 0;
+  document.getElementById('done').style.opacity = 0;
+}
+
+// ------------------------------------------------------------
+// 8. Rules: what each tool does to the clay
+// ------------------------------------------------------------
+const hintEl = document.getElementById('hint');
+let hint = '';
+function say(t) { if (t !== hint) { hint = t; hintEl.textContent = t; } }
+
+function step(dt, now) {
+  const cam = readCamera(now), keys = readKeys(dt);
+  use.clay = (cam && cam.clay) || keys.clay;
+  use.wheel = Math.max(cam ? cam.wheel : 0, keys.wheel);
+  use.hands = Math.max(cam ? cam.hands : 0, keys.hands);
+  use.ribT = keys.ribT ?? (cam ? cam.ribT : null);
+  use.glaze = keys.glaze || (cam ? cam.glaze : null);
+  use.kiln = (cam && cam.kiln) || keys.kiln;
+  const ready = !S.fired && S.fire === 0;
+
+  // clay
+  if (use.clay && !S.clay) { S.clay = true; S.drop = 0; clay.visible = true; lastKey = ''; }
+  if (S.clay && S.drop < 1) { S.drop = Math.min(1, S.drop + dt * 1.6); if (S.drop >= 0.55 && S.drop - dt * 1.6 < 0.55) thud(); }
+
+  // wheel: turning the dial kicks the wheel, it slows down by itself
+  S.speed = clamp(S.speed + use.wheel * dt * 2.2 - dt * 0.07, 0, 1);
+  if (S.clay && S.speed > 0.25) S.center = Math.min(1, S.center + dt * 0.45 * S.speed);
+
+  // hands: lift the card toward the camera to pull the walls up
+  const canPull = S.clay && S.center > 0.6 && S.speed > 0.2 && ready;
+  if (use.hands > 0 && canPull) S.pull = Math.max(S.pull, Math.min(use.hands, S.pull + dt * 0.35));
+  if (S.pull > 0.3) S.shaped = true;
+
+  // rib: turning the rib card changes the rim
+  const canRib = S.shaped && S.speed > 0.2 && ready;
+  if (use.ribT !== null && canRib) S.flareT = use.ribT;
+  S.flare = lerp(S.flare, S.flareT, Math.min(1, dt * 1.8));
+
+  // glaze: tip a bottle over the pot
+  const canGlaze = S.shaped && !S.fired && S.fire === 0;
+  if (use.glaze && canGlaze) {
+    if (S.glaze !== use.glaze) {
+      if (S.glaze) S.from = new THREE.Color().copy(S.from).lerp(GLAZES[S.glaze].color, S.cover);
+      S.glaze = use.glaze; S.cover = 0;
+    }
+    S.cover = Math.min(1, S.cover + dt * 0.32);
+    paintGlaze();
+    clayMat.roughness = lerp(0.85, 0.42, S.cover);
+  }
+
+  // kiln: cover the wheel to fire
+  if (use.kiln && S.shaped && !S.fired) {
+    S.fire = Math.min(1, S.fire + dt / 5);
+    if (S.fire >= 1) {
+      S.fired = true; paintGlaze(); chime();
+      clayMat.roughness = S.glaze ? 0.16 : 0.7; clayMat.clearcoat = S.glaze ? 1 : 0;
+      document.getElementById('doneSub').textContent = (S.glaze ? GLAZES[S.glaze].name + ' glaze, ' : 'Unglazed bisque, ') + (S.flare < -0.35 ? 'a vase' : S.flare > 0.35 ? 'a wide bowl' : 'a cup');
+      document.getElementById('done').style.opacity = 1;
+    }
+  }
+
+  // hint line
+  if (S.fired) say('Drag to look around. Save the image, or press 0 to make another');
+  else if (!S.clay) say(use.wheel || use.hands || use.glaze || use.kiln ? 'Put the clay on the wheel first' : 'Drop the clay card on the wheel base');
+  else if (S.center < 0.6) say(S.speed > 0.25 ? 'Keep it spinning, the clay is centering' : 'Turn the wheel card to spin the wheel');
+  else if (!S.shaped) say(S.speed < 0.2 ? 'Spin the wheel again' : use.hands ? 'Keep lifting slowly' : 'Hold the hands card and lift it toward the camera');
+  else if (S.fire > 0) say(use.kiln ? 'Firing... ' + Math.round(S.fire * 100) + '%' : 'Keep the kiln card over the wheel to finish firing (' + Math.round(S.fire * 100) + '%)');
+  else if (!S.glaze) say(use.ribT !== null && !canRib ? 'Spin the wheel to use the rib' : 'Shape the rim with the rib, or tip a glaze bottle');
+  else if (use.glaze && S.cover < 1) say('Pouring ' + GLAZES[use.glaze].name);
+  else say(S.cover < 0.6 ? 'Keep pouring ' + GLAZES[S.glaze].name + ', or cover with the kiln card to fire' : 'Cover the wheel with the kiln card to fire it');
+
+  updateSteps();
+
+  // sound levels
+  if (ac) {
+    chans.motor.o.frequency.setTargetAtTime(35 + S.speed * 70, ac.currentTime, 0.1);
+    setLevel(chans.motor, S.speed * 0.06);
+    setLevel(chans.wet, use.hands > 0 && canPull ? 0.22 : 0);
+    setLevel(chans.scrape, use.ribT !== null && canRib ? 0.1 : 0);
+    setLevel(chans.pour, use.glaze && canGlaze && S.cover < 1 ? 0.18 : 0);
+    setLevel(chans.fire, use.kiln && S.shaped && !S.fired ? 0.35 : 0);
+    if (use.kiln && S.shaped && !S.fired) crackle();
+  }
+  return { canPull, canRib, canGlaze };
+}
+
+const stepEls = [...document.querySelectorAll('#steps li')];
+const doneBefore = {};
+function updateSteps() {
+  const done = { clay:S.clay, wheel:S.center >= 0.6, hands:S.shaped, rib:Math.abs(S.flareT) > 0.3, glaze:S.cover > 0.6, kiln:S.fired };
+  const order = ['clay', 'wheel', 'hands', 'rib', 'glaze', 'kiln'];
+  // rib and glaze are optional: once a later step has started, don't keep pointing back at them
+  const skipped = { rib:!!S.glaze || S.fire > 0, glaze:S.fire > 0 };
+  const now = order.find(k => !done[k] && !skipped[k]);
+  const active = { clay:use.clay, wheel:use.wheel > 0, hands:use.hands > 0, rib:use.ribT !== null, glaze:!!use.glaze, kiln:use.kiln };
+  order.forEach((k, i) => { if (done[k] && !doneBefore[k] && k !== 'kiln') blip([523, 587, 659, 784, 880][i]); doneBefore[k] = done[k]; });
+  stepEls.forEach(li => {
+    const k = li.dataset.s;
+    li.classList.toggle('done', !!done[k]); li.classList.toggle('now', k === now); li.classList.toggle('active', !!active[k]);
+  });
+}
+
+// ------------------------------------------------------------
+// 9. Draw every frame
+// ------------------------------------------------------------
+let prev = performance.now(), spin = 0;
+const glowEl = document.getElementById('glow');
+function frame(now) {
+  const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+  const can = step(dt, now);
+
+  spin += S.speed * dt * 9; wheel.rotation.y = spin;
+  if (S.clay) {
+    rebuildClay();
+    // drop: fall, squash, settle
+    const d = S.drop, fall = Math.max(0, 1 - d / 0.55);
+    clay.position.y = fall * fall * 4;
+    const sq = d < 0.55 ? 1 : 1 - 0.22 * Math.sin((d - 0.55) / 0.45 * Math.PI) * (1 - (d - 0.55) / 0.45);
+    clay.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
+  }
+  const h = lerp(1.05, 3.3, S.pull);
+  const topR = potPoint(0.55, S.pull, S.flare)[0];
+
+  // hands hug the walls while pulling
+  const handOn = use.hands > 0 && can.canPull;
+  skin.opacity = lerp(skin.opacity, handOn ? 0.85 : 0, dt * 8);
+  const hy = Math.max(0.55, h * 0.62), hr = lerp(potPoint(0.33, S.pull, S.flare)[0], topR, 0.5);
+  handL.position.set(-(hr + 0.2), hy, 0.25); handR.position.set(hr + 0.2, hy, 0.25);
+  handL.rotation.z = -0.12; handR.rotation.z = 0.12;
+
+  // rib rests against the rim
+  const ribOn = use.ribT !== null && can.canRib;
+  ribTool.material.opacity = lerp(ribTool.material.opacity, ribOn ? 1 : 0, dt * 8);
+  ribTool.position.set(topR + 0.12, h * 0.72, 0.6);
+
+  // glaze stream
+  const pourOn = use.glaze && can.canGlaze && S.cover < 1;
+  if (use.glaze) streamMat.color.copy(GLAZES[use.glaze].color);
+  streamMat.opacity = lerp(streamMat.opacity, pourOn ? 0.95 : 0, dt * 10);
+  const sTop = h + 1.8; stream.scale.y = sTop - h; stream.position.set(topR * 0.4, (sTop + h) / 2, 0.2);
+
+  // kiln glow
+  const f = S.fire, firing = use.kiln && S.shaped && !S.fired;
+  const heat = S.fired ? 0 : Math.sin(Math.min(1, f) * Math.PI) * (firing ? 1 : 0.5);
+  clayMat.emissiveIntensity = heat * 0.5;
+  fireLight.intensity = heat * (60 + Math.random() * 25);
+  glowEl.style.opacity = (heat * (0.42 + Math.random() * 0.1)).toFixed(3);
+  scene.background.setRGB(0.09 + heat * 0.12, 0.07 + heat * 0.04, 0.06);
+
+  if (S.fired && S.speed < 0.05) spin += dt * 0.35; // finished piece turns slowly
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+window.__S = S;
+</script>
+</body>
+</html>
