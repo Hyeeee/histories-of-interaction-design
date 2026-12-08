@@ -1447,7 +1447,7 @@ function step(dt, now) {
   if (S.clay && S.drop < 1) { S.drop = Math.min(1, S.drop + dt * 1.6); if (S.drop >= 0.55 && S.drop - dt * 1.6 < 0.55) thud(); }
 
   // wheel: turning the dial kicks the wheel, it slows down by itself
-  S.speed = clamp(S.speed + use.wheel * dt * 2.2 - dt * 0.07, 0, 1);
+  S.speed = clamp(S.speed + use.wheel * dt * 2.2 - dt * 0.04, 0, 1);
   if (S.clay && S.speed > 0.25) S.center = Math.min(1, S.center + dt * 0.45 * S.speed);
 
   // hands: lift the card toward the camera to pull the walls up
@@ -1456,7 +1456,7 @@ function step(dt, now) {
   if (S.pull > 0.3) S.shaped = true;
 
   // rib: turning the rib card changes the rim
-  const canRib = S.shaped && S.speed > 0.2 && ready;
+  const canRib = S.shaped && S.speed > 0.1 && ready;
   if (use.ribT !== null && canRib) S.flareT = use.ribT;
   S.flare = lerp(S.flare, S.flareT, Math.min(1, dt * 1.8));
 
@@ -1485,6 +1485,9 @@ function step(dt, now) {
 
   // hint line
   if (S.fired) say('Drag to look around. Save the image, or press 0 to make another');
+  // a tool is in use but can't work yet: say why, so it never fails silently
+  else if (use.ribT !== null && !canRib) say(!S.clay ? 'Put the clay on the wheel first' : !S.shaped ? 'Pull the walls up with the hands first, then use the rib' : S.fire > 0 ? 'The pot is in the kiln, the rim can\'t change now' : 'The wheel stopped. Turn the wheel card (or hold 2), then use the rib');
+  else if (use.hands > 0 && S.clay && !canPull && !S.shaped) say(S.center < 0.6 ? 'Center the clay first: turn the wheel card (or hold 2)' : 'The wheel stopped. Turn the wheel card (or hold 2), then lift the hands');
   else if (!S.clay) say(use.wheel || use.hands || use.glaze || use.kiln ? 'Put the clay on the wheel first' : 'Drop the clay card on the wheel base');
   else if (S.center < 0.6) say(S.speed > 0.25 ? 'Keep it spinning, the clay is centering' : 'Turn the wheel card to spin the wheel');
   else if (!S.shaped) say(S.speed < 0.2 ? 'Spin the wheel again' : use.hands ? 'Keep lifting slowly' : 'Hold the hands card and lift it toward the camera');
