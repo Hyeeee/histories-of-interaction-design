@@ -1,44 +1,74 @@
-# Final · Paper Pottery Wheel
+# Final · Paper Pottery Wheel: A day in the studio
 
 **Live:** https://hyeeee.github.io/histories-of-interaction-design/final/
-**Tool cards:** [pottery-tool-cards.pdf](pottery-tool-cards.pdf) (print at 100%)
+**Tool cards:** [pottery-tool-cards.pdf](pottery-tool-cards.pdf) (6 pages, print at 100%)
 
 ## The idea
 
-I studied ceramics for my bachelor's degree in Korea, so I spent a lot of hours at the wheel, and it's nice to bring that memory back. For this final I wanted each marker to work as a tool, so that using it feels like actually making a pot, but without clay, water or a kiln.
+I studied ceramics for my bachelor's degree in Korea, so I spent a lot of hours at the wheel, and it's nice to bring that memory back. These days I mostly work in software, and I started to miss making things the analog way: wet clay, the slow wheel, waiting overnight for the kiln.
 
-Each paper card is shaped like a real pottery tool and carries an ArUco marker. The webcam reads the markers, and a 3D pot on screen reacts to how you use each tool. The steps follow the real order of throwing a pot, one at a time:
+So I made each ArUco marker a pottery tool. Each paper card is drawn like a real tool from my old studio, with its marker taped on like the labels we used to stick on our things. You show a card to the webcam and use it the way you would use the real tool, and a pot on screen responds.
 
-| Tool card | Marker | What you do | What happens |
-| --- | --- | --- | --- |
-| Clay | ID 11 | Show it to the camera | A lump of clay drops onto the wheel |
-| Wheel | ID 12 | Turn the card | The wheel spins and the clay centers. It slows down on its own, like a kick wheel |
-| Hands | ID 13 | Bring the card closer to the camera | The walls are pulled up |
-| Rib | ID 14 | Tilt the card left or right | The rim narrows into a vase or opens into a bowl |
-| Glaze bottles | ID 15, 16, 17 | Hold a bottle over the pot | Celadon, snow white or tenmoku glaze pours down the pot |
-| Kiln | ID 18 | Hold it over the wheel | The pot fires, glows, and comes out glossy |
+The app is one day in the studio, told in five parts. The light through the studio window changes with the time of day:
 
-Like real pottery, the order matters. You can't pull walls before the clay is centered, and the rib only works while the wheel is spinning. Sound is made in the browser: the motor hum, wet clay, the rib scraping, the glaze pouring and the kiln crackling.
+| Time | What you do | Tool cards |
+| --- | --- | --- |
+| 9:00 AM · Throwing | Drop the clay, kick the wheel, pull the walls up, press the floor, shape the rim, cut it off the wheel | Clay, Wheel dial, Hands, Sponge, Rib, Wire |
+| 3:00 PM · Leather hard | Trim the foot and sign it with your stamp | Trimming tool, Name stamp |
+| A week later · Glazing | The pot is bisque fired. Pour a glaze | Celadon, Snow white, Tenmoku |
+| 11:00 PM · Firing | Cover the pot with the kiln and let it fire | Kiln |
+| Next morning | Open the kiln and see what came out | Shelf |
+
+As in real pottery, the order matters. You can't pull walls before the clay is centered, the rib only works while the wheel spins, and you can't glaze a pot that's still wet.
+
+## The kiln decides
+
+The thing I remember most from school is opening the kiln. You never really know what comes out. A foot can split, and it's always frustrating. So in this version, firing can crack the foot, for the same reasons it happens in a real studio:
+
+- The foot was never trimmed, so the bottom stayed thick. Thick and thin parts shrink at different speeds.
+- The floor was not pressed down with the sponge.
+- The walls were pulled very tall and thin, or the rim was pushed far out of line.
+- The kiln was opened in the middle of the firing.
+
+Doing everything right lowers the chance a lot, but not to zero. Sometimes the kiln just decides. Glazes also come out a little different every time. After the reveal, the page tells you what probably went wrong.
+
+Every finished piece goes on a shelf in the studio, cracks and all. Hold up the shelf card to look back at everything you've made. The shelf is saved in your browser.
 
 ## The history of the idea
 
-**Ubiquitous computing (Mark Weiser, 1991).** In *The Computer for the 21st Century*, Weiser imagined computers fading into everyday objects and activities. Here, the interface is the tool you already know how to hold, not a menu or a slider.
+**Ubiquitous computing (Mark Weiser, 1991).** In *The Computer for the 21st Century*, Weiser imagined computers fading into everyday objects and activities. Here, the interface is a tool you already know how to hold, not a menu or a slider.
 
 **Paper as an interface (Pierre Wellner's DigitalDesk, 1991–93).** Wellner's DigitalDesk used a camera above a real desk to read paper documents and respond to them. Paper Pottery Wheel uses the same setup: a camera watching paper on a table.
 
-**Tangible Bits (Hiroshi Ishii and Brygg Ullmer, MIT Media Lab, 1997).** Ishii and Ullmer argued that digital information should be grasped and manipulated through physical objects. Each tool card is a small "tangible" handle for one action.
+**Tangible Bits (Hiroshi Ishii and Brygg Ullmer, MIT Media Lab, 1997).** Ishii and Ullmer argued that digital information should be grasped and manipulated through physical objects. Each tool card is a small tangible handle for one action.
 
-**Fiducial markers (ArUco, 2014, and js-aruco).** Square black-and-white markers give the camera an exact ID, position, rotation and size, unlike fuzzy machine-learning guesses. I use rotation for the wheel and rib, size for the hands, and presence for clay, glaze and kiln. This builds on our Week 3 paper controller and Clement Zheng's *Printed Paper Markers*, which show how folding, sliding and tilting paper can become input.
+**Fiducial markers (ArUco, 2014, and js-aruco).** Square black-and-white markers give the camera an exact ID, position, rotation and size. I use rotation for the wheel and rib, size for the hands, and presence for the other tools. This builds on our Week 3 paper controller and on Clement Zheng's *Printed Paper Markers*.
 
-**Seamful design (Chalmers and others, early 2000s).** The camera view stays on screen and shows which tools it sees. The system doesn't hide the seams: when a tool isn't working, you can see why (the card is too far away, or the wheel has stopped).
+**Seamful design.** The camera view stays on screen and shows which tools it sees, and the hints say why a tool isn't working yet. The kiln is a seam I chose to keep: the result is not fully under your control, and the page explains what likely went wrong instead of hiding it.
 
-**And a much older history: the potter's wheel.** People have thrown pots on wheels for thousands of years. Korean celadon from the Goryeo dynasty is one of the glazes in this project. The gestures in this prototype, kicking the wheel, pulling the walls up and shaping the rim, are the same ones potters still use. The project asks what it would feel like if computers were built around these old, embodied skills instead of the mouse and keyboard.
+**And a much older history: the potter's wheel.** People have thrown pots on wheels for thousands of years. Korean celadon from the Goryeo dynasty is one of the glazes here. The gestures in this prototype are the same ones potters still use. The project asks what computers would feel like if they were built around these old, embodied skills instead of the mouse and keyboard.
 
 ## How to run it
 
-1. Print `pottery-tool-cards.pdf` at 100% and cut out the cards. Keep the white border around each marker.
-2. Open the live link in Chrome and click **Start camera**.
-3. Hold each tool card in front of the webcam, in order. Each marker should take up at least about 1/8 of the camera view.
-4. No camera? Hold keys 1–9 instead (0 starts over). **Save image** downloads your finished pot.
+1. Print `pottery-tool-cards.pdf` at 100% and cut out the tools. Keep each white label and black square flat and uncovered.
+2. Open the live link in Chrome, click **Walk into the studio**, then **Start camera**.
+3. Hold the cards up to the webcam one at a time. Each marker should fill at least about 1/8 of the camera view.
+4. After the kiln opens, hold up the shelf card to see your pieces, or the clay card to start a new day.
+5. No camera? Hold the keys instead: 1 clay, 2 wheel, 3 hands, S sponge, 4/5 rib, C wire, T trim, N stamp, 6/7/8 glazes, 9 kiln, H shelf, 0 new day.
 
-Built with three.js and js-aruco (Juan Mellado, MIT License).
+| Card | ID | How to use it |
+| --- | --- | --- |
+| Wheel base | 10 | Lay it in front of the camera |
+| Clay | 11 | Show it |
+| Wheel (speed dial) | 12 | Turn it |
+| Hands | 13 | Bring it closer to the camera |
+| Rib | 14 | Tilt it left or right |
+| Celadon / Snow white / Tenmoku | 15 / 16 / 17 | Hold it over the pot |
+| Kiln | 18 | Hold it over the pot until the firing finishes |
+| Sponge | 19 | Hold it while the wheel spins |
+| Wire | 20 | Hold it to cut the pot off |
+| Trimming tool | 21 | Hold it while the wheel spins |
+| Name stamp | 22 | Hold it for a second |
+| Shelf | 23 | Hold it to look at your shelf |
+
+Built with three.js and js-aruco (Juan Mellado, MIT License). The cards are generated by `cards-src/make_cards.py`.

@@ -3,28 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Paper Pottery Wheel</title>
+<title>Paper Pottery Wheel · A day in the studio</title>
 <style>
 :root{
   --bg:#17120f; --ink:#f3ebe2; --muted:#b5a89c; --faint:#7d7067;
   --line:rgba(243,235,226,.14); --panel:rgba(30,23,19,.72);
-  --done:#9fd3b4; --now:#ffcf8a;
+  --done:#9fd3b4; --now:#ffcf8a; --bad:#ff9b85;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:var(--bg);color:var(--ink);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;overflow:hidden}
 #stage{position:fixed;inset:0}
 #glow{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(60% 55% at 50% 58%,rgba(255,120,40,.55),rgba(160,40,10,.25) 55%,rgba(20,5,0,.6));mix-blend-mode:screen;transition:opacity .2s}
 .panel{position:fixed;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px}
-#title{top:22px;left:24px;padding:16px 18px;width:250px}
-#title h1{font-size:18px;font-weight:600;letter-spacing:.2px}
-#title p{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45}
-#steps{list-style:none;margin-top:14px;display:grid;gap:6px}
-#steps li{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--faint);padding:7px 10px;border-radius:9px;transition:all .25s}
-#steps li .dot{width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor;flex:none}
-#steps li small{margin-left:auto;font-size:11px;opacity:.8}
+#title{top:22px;left:24px;padding:14px 16px;width:250px;max-height:calc(100vh - 44px);overflow:auto}
+#title h1{font-size:17px;font-weight:600;letter-spacing:.2px}
+#title p{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+#steps{list-style:none;margin-top:10px;display:grid;gap:2px}
+#steps li{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--faint);padding:5px 9px;border-radius:8px;transition:all .25s}
+#steps li.ch{font-size:10.5px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);padding:9px 9px 3px;opacity:.55}
+#steps li.ch.cur{opacity:1;color:var(--now)}
+#steps li .dot{width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor;flex:none}
+#steps li small{margin-left:auto;font-size:10.5px;opacity:.8}
+#steps li.opt small::before{content:"optional · ";opacity:.7}
 #steps li.now{color:var(--now);background:rgba(255,207,138,.08)}
 #steps li.done{color:var(--done)}
 #steps li.done .dot{background:currentColor}
+#steps li.skip{opacity:.4}
 #steps li.active{background:rgba(255,255,255,.07)}
 #cam{top:22px;right:24px;width:248px;padding:12px}
 #cam .view{position:relative;width:224px;height:168px;border-radius:9px;overflow:hidden;background:#0d0a08}
@@ -34,17 +38,49 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:"Helveti
 #seen{margin-top:8px;font-size:11.5px;color:var(--muted);min-height:15px}
 button{font:inherit;font-size:13px;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:9px;padding:9px 12px;cursor:pointer}
 button:hover{background:rgba(255,255,255,.14)}
-#hint{left:50%;bottom:30px;transform:translateX(-50%);padding:13px 22px;font-size:15px;text-align:center;max-width:min(560px,80vw);transition:opacity .3s}
+#hint{left:50%;bottom:30px;transform:translateX(-50%);padding:13px 22px;font-size:15px;text-align:center;max-width:min(580px,80vw);transition:opacity .3s}
 #keys{right:24px;bottom:24px;padding:12px;width:248px}
-#keys .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-#keys button{padding:7px 4px;font-size:11.5px;line-height:1.25}
+#keys .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+#keys button{padding:6px 3px;font-size:11px;line-height:1.2}
 #keys button b{display:block;font-size:10px;color:var(--faint);font-weight:500}
+#keys button.active{background:rgba(255,207,138,.18);border-color:rgba(255,207,138,.5)}
 #keys .row{display:flex;gap:6px;margin-top:8px}
 #keys .row button{flex:1}
 #keys h3{font-size:11px;font-weight:500;color:var(--faint);margin-bottom:8px;letter-spacing:.3px}
-#done{position:fixed;left:50%;top:13%;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity 1s;pointer-events:none}
-#done h2{font-size:30px;font-weight:300;letter-spacing:.5px}
-#done p{font-size:13px;color:var(--muted);margin-top:6px}
+/* chapter card between times of day */
+#chapter{position:fixed;inset:0;display:grid;place-items:center;background:rgba(12,9,7,.92);opacity:0;pointer-events:none;transition:opacity .9s;text-align:center;z-index:5}
+#chapter.on{opacity:1}
+#chapter .time{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--now)}
+#chapter h2{font-size:34px;font-weight:300;margin-top:10px;letter-spacing:.3px}
+#chapter p{font-size:14px;color:var(--muted);margin-top:10px;line-height:1.6;max-width:460px}
+#chapter .ko{font-size:12px;color:var(--faint);margin-top:6px}
+/* intro */
+#intro{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(70% 70% at 50% 40%,rgba(40,30,24,.86),rgba(12,9,7,.97));z-index:6;transition:opacity .8s}
+#intro .box{max-width:520px;padding:0 28px}
+#intro .eyebrow{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--now)}
+#intro h1{font-size:38px;font-weight:300;margin-top:10px}
+#intro p{font-size:15px;line-height:1.7;color:#d9cdc1;margin-top:16px}
+#intro p.ko{font-size:13px;color:var(--faint);margin-top:10px;line-height:1.6}
+#intro button{margin-top:26px;font-size:15px;padding:12px 22px;background:rgba(255,207,138,.16);border-color:rgba(255,207,138,.45)}
+/* kiln result */
+#result{position:fixed;left:50%;top:9%;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity 1.2s;pointer-events:none;max-width:min(560px,86vw)}
+#result.on{opacity:1}
+#result .k{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--muted)}
+#result h2{font-size:30px;font-weight:300;margin-top:8px}
+#result .verdict{font-size:16px;margin-top:8px}
+#result .verdict.bad{color:var(--bad)}
+#result .verdict.good{color:var(--done)}
+#result .why{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.55}
+#result h2,#result .verdict,#result .why{text-shadow:0 1px 10px rgba(0,0,0,.75)}
+/* shelf labels */
+#shelfList{position:fixed;left:50%;top:22px;transform:translateX(-50%);display:flex;gap:8px;opacity:0;transition:opacity .5s;pointer-events:none;flex-wrap:wrap;justify-content:center;max-width:90vw}
+#shelfList.on{opacity:1}
+#shelfList div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:11.5px;line-height:1.4;color:var(--muted);min-width:110px}
+#shelfList b{display:block;color:var(--ink);font-weight:500}
+#shelfList .bad{color:var(--bad)}
+body.shelfing #title,body.shelfing #keys,body.shelfing #cam,body.shelfing #result{opacity:.12;transition:opacity .5s}
+#title,#keys,#cam{transition:opacity .5s}
+#shelfList div{min-width:0;padding:6px 9px;font-size:11px}
 @media (max-width:900px){#keys,#cam{display:none}}
 </style>
 </head>
@@ -54,19 +90,29 @@ button:hover{background:rgba(255,255,255,.14)}
 
 <div id="title" class="panel">
   <h1>Paper Pottery Wheel</h1>
-  <p>Paper tools under a webcam shape a pot on screen</p>
+  <p>A day in my old ceramics studio, made with paper tools</p>
   <ol id="steps">
+    <li class="ch" data-c="0">9:00 AM · Throwing</li>
     <li data-s="clay"><span class="dot"></span>Clay<small>drop</small></li>
     <li data-s="wheel"><span class="dot"></span>Wheel<small>turn</small></li>
     <li data-s="hands"><span class="dot"></span>Hands<small>lift</small></li>
-    <li data-s="rib"><span class="dot"></span>Rib<small>tilt</small></li>
+    <li data-s="sponge" class="opt"><span class="dot"></span>Sponge<small>press</small></li>
+    <li data-s="rib" class="opt"><span class="dot"></span>Rib<small>tilt</small></li>
+    <li data-s="wire"><span class="dot"></span>Wire<small>cut off</small></li>
+    <li class="ch" data-c="1">3:00 PM · Leather hard</li>
+    <li data-s="trim" class="opt"><span class="dot"></span>Trimming tool<small>spin</small></li>
+    <li data-s="stamp" class="opt"><span class="dot"></span>Name stamp<small>press</small></li>
+    <li class="ch" data-c="2">A week later · Glazing</li>
     <li data-s="glaze"><span class="dot"></span>Glaze<small>pour</small></li>
+    <li class="ch" data-c="3">11:00 PM · Firing</li>
     <li data-s="kiln"><span class="dot"></span>Kiln<small>cover</small></li>
+    <li class="ch" data-c="4">Next morning</li>
+    <li data-s="open"><span class="dot"></span>Open the kiln<small>wait</small></li>
   </ol>
 </div>
 
 <div id="cam" class="panel">
-  <div class="view"><canvas id="vc" width="320" height="240"></canvas><div class="ph" id="ph">Webcam looks down at the wheel base. Tools are read by their markers.</div></div>
+  <div class="view"><canvas id="vc" width="320" height="240"></canvas><div class="ph" id="ph">The webcam watches the wheel base. Tools are read by their markers.</div></div>
   <button id="startCam">Start camera</button>
   <div id="seen"></div>
   <a href="pottery-tool-cards.pdf" target="_blank" style="display:block;margin-top:6px;font-size:11px;color:var(--faint)">Print the tool cards (PDF, 100%)</a>
@@ -78,18 +124,36 @@ button:hover{background:rgba(255,255,255,.14)}
     <button data-k="1">Clay<b>1</b></button>
     <button data-k="2">Wheel<b>2</b></button>
     <button data-k="3">Hands<b>3</b></button>
+    <button data-k="s">Sponge<b>S</b></button>
     <button data-k="4">Rib narrow<b>4</b></button>
     <button data-k="5">Rib wide<b>5</b></button>
+    <button data-k="c">Wire<b>C</b></button>
+    <button data-k="t">Trim<b>T</b></button>
+    <button data-k="n">Stamp<b>N</b></button>
     <button data-k="6">Celadon<b>6</b></button>
     <button data-k="7">Snow white<b>7</b></button>
     <button data-k="8">Tenmoku<b>8</b></button>
     <button data-k="9">Kiln<b>9</b></button>
+    <button data-k="h">Shelf<b>H</b></button>
+    <button data-k="0" id="reset">New day<b>0</b></button>
   </div>
-  <div class="row"><button id="reset">Start over<b style="display:inline;margin-left:6px;color:var(--faint);font-size:10px">0</b></button><button id="save">Save image</button></div>
+  <div class="row"><button id="save">Save image</button></div>
 </div>
 
 <div id="hint" class="panel">Start the camera, or hold 1 to drop the clay</div>
-<div id="done"><h2>Your piece is finished</h2><p id="doneSub"></p></div>
+<div id="result"><div class="k">Opening the kiln</div><h2 id="resTitle"></h2><div class="verdict" id="resVerdict"></div><div class="why" id="resWhy"></div></div>
+<div id="shelfList"></div>
+
+<div id="chapter"><div><div class="time" id="chTime"></div><h2 id="chTitle"></h2><p id="chLine"></p><div class="ko" id="chKo"></div></div></div>
+
+<div id="intro"><div class="box">
+  <div class="eyebrow">Paper Pottery Wheel</div>
+  <h1>A day in the studio</h1>
+  <p>I studied ceramics for my bachelor's in Korea. These days I mostly work in software, and I started to miss making things with my hands: the wet clay, the slow wheel, the wait for the kiln.</p>
+  <p>This is one day in my old studio, rebuilt with paper tools. Each card is a tool. Show it to the camera and use it the way you would use the real thing.</p>
+  <p class="ko">학교 실기실에서 보낸 하루를, 종이 도구로 다시.</p>
+  <button id="begin">Walk into the studio</button>
+</div></div>
 
 <!-- js-aruco (Juan Mellado, MIT), same library as the week 3 paper controller -->
 <script>/*
@@ -1107,32 +1171,51 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 // ------------------------------------------------------------
 // 1. Marker IDs printed on the paper tools
 // ------------------------------------------------------------
-const ID = { base:10, clay:11, wheel:12, hands:13, rib:14, celadon:15, white:16, tenmoku:17, kiln:18 };
+const ID = { base:10, clay:11, wheel:12, hands:13, rib:14, celadon:15, white:16, tenmoku:17, kiln:18,
+             sponge:19, wire:20, trim:21, stamp:22, shelf:23 };
+const NAMES = { 10:'Wheel base', 11:'Clay', 12:'Wheel', 13:'Hands', 14:'Rib', 15:'Celadon', 16:'Snow white', 17:'Tenmoku', 18:'Kiln',
+                19:'Sponge', 20:'Wire', 21:'Trimming tool', 22:'Name stamp', 23:'Shelf' };
 const GLAZES = {
   celadon:{ name:'Celadon', color:new THREE.Color('#8fbfa6') },
   white:  { name:'Snow white', color:new THREE.Color('#efebe3') },
   tenmoku:{ name:'Tenmoku', color:new THREE.Color('#3d2116') },
 };
-const WET = new THREE.Color('#7a422b'), BISQUE = new THREE.Color('#d39a76');
+const WET = new THREE.Color('#7a422b'), LEATHER = new THREE.Color('#a0664a'), BISQUE = new THREE.Color('#d9a585');
 
 // ------------------------------------------------------------
-// 2. The making state (everything the scene draws comes from here)
+// 2. The day, chapter by chapter
 // ------------------------------------------------------------
-const S = {
-  clay:false, drop:0,          // clay on the wheel, drop animation 0..1
-  speed:0,                     // wheel speed 0..1
-  center:0,                    // how centered the clay is 0..1
-  pull:0,                      // how far the walls are pulled up 0..1
-  flare:0, flareT:0,           // -1 narrow neck .. 1 wide bowl
-  glaze:null, cover:0, from:WET.clone(),
-  fire:0, fired:false,
-  shaped:false,
-};
-// what each tool is doing this frame (from the camera or from keys)
-const use = { clay:false, wheel:0, hands:0, ribT:null, glaze:null, kiln:false };
+const CHAPTERS = [
+  { time:'9:00 AM', title:'The studio is still quiet', line:'Wedge the clay, wet your hands, and get the wheel going. Center first. Everything else comes after.', ko:'아침 아홉 시, 아직 아무도 없는 실기실',
+    bg:'#2a2521', win:'#dbe6f2', winI:1.0, key:'#fff2e0', keyI:115, hemi:'#f2e7da' },
+  { time:'3:00 PM', title:'Leather hard', line:'The pot dried on the board since this morning. It can stand on its own now. Trim the foot, and sign it.', ko:'오후 세 시, 꾸덕하게 마른 그릇',
+    bg:'#2e2017', win:'#ffbf73', winI:1.2, key:'#ffc993', keyI:120, hemi:'#ffd9b0' },
+  { time:'A week later · 7:00 PM', title:'Bisque fired', line:'It came out of the first firing pale and dry. Pick a glaze and pour.', ko:'일주일 뒤, 초벌을 마치고 시유',
+    bg:'#1c1d20', win:'#1f2c45', winI:0.6, key:'#eef3ff', keyI:105, hemi:'#dfe6f2' },
+  { time:'11:00 PM', title:'Loading the kiln', line:'Close the door and let it fire through the night. Nothing to do now but wait.', ko:'밤 열한 시, 가마에 불을 넣고',
+    bg:'#120c09', win:'#0b1020', winI:0.35, key:'#ffb37d', keyI:55, hemi:'#5a3a2a' },
+  { time:'Next morning · 8:00 AM', title:'Opening the kiln', line:'Still warm. You never really know what comes out until you open the door.', ko:'다음 날 아침, 가마 문을 여는 시간',
+    bg:'#25272b', win:'#e3ecf6', winI:1.0, key:'#f6f8ff', keyI:115, hemi:'#e9edf3' },
+];
 
 // ------------------------------------------------------------
-// 3. Three.js scene: warm studio, wheel head, clay
+// 3. The making state (everything the scene draws comes from here)
+// ------------------------------------------------------------
+const S = {};
+function freshState() {
+  return {
+    chapter:0, clay:false, drop:0, speed:0, center:0, pull:0, flare:0, flareT:0, shaped:false,
+    sponge:0, cut:false, cutP:0, trim:0, stamp:0,
+    glaze:null, cover:0, from:WET.clone(),
+    fire:0, fired:false, wasFiring:false, interrupts:0,
+    revealT:-1, revealed:false, result:null, seed:Math.random(),
+  };
+}
+Object.assign(S, freshState());
+const use = {};
+
+// ------------------------------------------------------------
+// 4. Three.js scene: studio, window, shelf, wheel, clay
 // ------------------------------------------------------------
 const stage = document.getElementById('stage');
 const renderer = new THREE.WebGLRenderer({ antialias:true, preserveDrawingBuffer:true });
@@ -1145,30 +1228,55 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 stage.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#17120f');
-scene.fog = new THREE.Fog('#17120f', 14, 30);
+scene.background = new THREE.Color(CHAPTERS[0].bg);
+scene.fog = new THREE.Fog(CHAPTERS[0].bg, 16, 34);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.35;
 
 const camera = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, 0.1, 100);
-camera.position.set(0, 6.2, 10.5);
+const HOME = { pos:new THREE.Vector3(0, 6.2, 10.5), target:new THREE.Vector3(0, 1.3, 0) };
+const SHELF_VIEW = { pos:new THREE.Vector3(5.2, 3.9, 5.4), target:new THREE.Vector3(5.2, 3.3, -6.2) };
+camera.position.copy(HOME.pos);
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 1.3, 0);
+controls.target.copy(HOME.target);
 controls.enableDamping = true; controls.enablePan = false;
-controls.minDistance = 6; controls.maxDistance = 16;
+controls.minDistance = 5; controls.maxDistance = 17;
 controls.maxPolarAngle = Math.PI * 0.47;
 
-scene.add(new THREE.HemisphereLight('#ffe3c4', '#2a1a12', 0.55));
-const key = new THREE.SpotLight('#ffe1bd', 120, 30, 0.55, 0.6, 1.6);
+const hemi = new THREE.HemisphereLight(CHAPTERS[0].hemi, '#2a1a12', 0.55); scene.add(hemi);
+const key = new THREE.SpotLight(CHAPTERS[0].key, CHAPTERS[0].keyI, 30, 0.55, 0.6, 1.6);
 key.position.set(4, 10, 5); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0004;
 scene.add(key);
-const rim = new THREE.DirectionalLight('#9fb4ff', 0.7); rim.position.set(-6, 4, -6); scene.add(rim);
+const rim = new THREE.DirectionalLight('#9fb4ff', 0.6); rim.position.set(-6, 4, -6); scene.add(rim);
+const winLight = new THREE.DirectionalLight(CHAPTERS[0].win, 0.8); winLight.position.set(-7, 6, -8); scene.add(winLight);
 const fireLight = new THREE.PointLight('#ff6a24', 0, 14, 1.5); fireLight.position.set(0, 2.2, 1.6); scene.add(fireLight);
 
-// table
-const table = new THREE.Mesh(new THREE.CircleGeometry(14, 64), new THREE.MeshStandardMaterial({ color:'#3a2a20', roughness:0.9 }));
-table.rotation.x = -Math.PI / 2; table.position.y = -0.9; table.receiveShadow = true; scene.add(table);
+// floor and back wall
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color:'#3a2c22', roughness:0.95 }));
+floor.rotation.x = -Math.PI / 2; floor.position.y = -0.9; floor.receiveShadow = true; scene.add(floor);
+const wallMat = new THREE.MeshStandardMaterial({ color:'#5a4a3e', roughness:1 });
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 16), wallMat); wall.position.set(0, 7, -8); scene.add(wall);
+
+// studio window on the back wall: its light tells the time of day
+const winGroup = new THREE.Group(); winGroup.position.set(-4.6, 4.2, -7.95); scene.add(winGroup);
+const glassMat = new THREE.MeshBasicMaterial({ color:CHAPTERS[0].win });
+const glass = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 3.6), glassMat); winGroup.add(glass);
+const frameMat = new THREE.MeshStandardMaterial({ color:'#2b231e', roughness:0.8 });
+[[0, 1.85, 5.5, 0.14], [0, -1.85, 5.5, 0.14], [-2.68, 0, 0.14, 3.8], [2.68, 0, 0.14, 3.8], [0, 0, 0.09, 3.6], [0, 0.2, 5.2, 0.08]].forEach(([x, y, w, h]) => {
+  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.12), frameMat); b.position.set(x, y, 0.06); winGroup.add(b);
+});
+
+// shelf of finished pieces (wooden ware boards on brackets)
+const wood = new THREE.MeshStandardMaterial({ color:'#8a6646', roughness:0.8 });
+const shelf = new THREE.Group(); shelf.position.set(5.2, 0, -6.2); scene.add(shelf);
+[1.4, 3.1].forEach(y => {
+  const b = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.14, 1.3), wood); b.position.y = y; b.castShadow = b.receiveShadow = true; shelf.add(b);
+});
+[-3.0, 3.0].forEach(x => {
+  const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 4.0, 1.3), wood); leg.position.set(x, 1.1, 0); shelf.add(leg);
+});
+const shelfPots = new THREE.Group(); shelf.add(shelfPots);
 
 // wheel: body, splash pan, head
 const metal = new THREE.MeshStandardMaterial({ color:'#8f8a84', metalness:0.85, roughness:0.35 });
@@ -1179,7 +1287,6 @@ pan.rotation.x = Math.PI / 2; pan.position.y = -0.1; scene.add(pan);
 const wheel = new THREE.Group(); scene.add(wheel);
 const head = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, 0.16, 72), metal);
 head.position.y = -0.08; head.receiveShadow = true; wheel.add(head);
-// marks on the head so you can see it spin
 for (let i = 0; i < 3; i++) {
   const m = new THREE.Mesh(new THREE.TorusGeometry(0.6 + i * 0.55, 0.012, 6, 90), new THREE.MeshStandardMaterial({ color:'#5f5a55', roughness:0.5 }));
   m.rotation.x = Math.PI / 2; m.position.y = 0.005; wheel.add(m);
@@ -1191,20 +1298,27 @@ notch.position.set(1.7, 0.01, 0); wheel.add(notch);
 const clayMat = new THREE.MeshPhysicalMaterial({ vertexColors:true, roughness:0.85, metalness:0, clearcoat:0, clearcoatRoughness:0.25, emissive:new THREE.Color('#ff5a1f'), emissiveIntensity:0 });
 const clay = new THREE.Mesh(new THREE.BufferGeometry(), clayMat);
 clay.castShadow = true; clay.receiveShadow = true; clay.visible = false; wheel.add(clay);
+const marks = new THREE.Group(); clay.add(marks);   // stamp and cracks ride on the pot
 
 // helpers that appear while a tool is in use
-const skin = new THREE.MeshStandardMaterial({ color:'#e8c2a6', roughness:0.7, transparent:true, opacity:0.0 });
+const skin = new THREE.MeshStandardMaterial({ color:'#e8c2a6', roughness:0.7, transparent:true, opacity:0 });
 const handL = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.7, 6, 12), skin);
 const handR = handL.clone(); scene.add(handL, handR);
 const ribTool = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.05, 32, 1, false, 0, Math.PI), new THREE.MeshStandardMaterial({ color:'#c99d68', roughness:0.6, transparent:true, opacity:0 }));
 ribTool.rotation.z = Math.PI / 2; scene.add(ribTool);
+const spongeMesh = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.22, 0.4), new THREE.MeshStandardMaterial({ color:'#e8c25a', roughness:1, transparent:true, opacity:0 }));
+scene.add(spongeMesh);
+const wireMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 4.6, 6), new THREE.MeshStandardMaterial({ color:'#cfcfcf', metalness:0.8, roughness:0.3, transparent:true, opacity:0 }));
+wireMesh.rotation.x = Math.PI / 2; scene.add(wireMesh);
+const trimMesh = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.025, 8, 24), new THREE.MeshStandardMaterial({ color:'#b9b9b9', metalness:0.8, roughness:0.3, transparent:true, opacity:0 }));
+scene.add(trimMesh);
 const streamMat = new THREE.MeshPhysicalMaterial({ color:'#fff', roughness:0.15, clearcoat:1, transparent:true, opacity:0 });
 const stream = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 1, 16, 1, true), streamMat); scene.add(stream);
 
 // ------------------------------------------------------------
-// 4. Clay profile: a lump that opens into a pot
+// 5. Clay profile: a lump that opens into a pot, with a trimmed foot
 // ------------------------------------------------------------
-const N = 56;
+const N = 60;
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -1215,61 +1329,160 @@ function lumpPoint(u) {
   if (u < 0.6) { const a = (u - 0.1) / 0.5 * Math.PI / 2; return [Math.max(0.02, R * Math.pow(Math.cos(a), 0.85)), H * Math.pow(Math.sin(a), 0.9)]; }
   return [lerp(0.02, 0.001, (u - 0.6) / 0.4), H - 0.02 * (u - 0.6)];
 }
-function potPoint(u, p, f) {
-  const h = lerp(1.05, 3.3, p), rb = lerp(0.95, 0.78, p), w = 0.11, floor = 0.22;
+const potH = p => lerp(1.05, 3.3, p);
+function potPoint(u, p, f, trim = 0) {
+  const h = potH(p), rb = lerp(0.95, 0.78, p), w = 0.11, floor = 0.22;
   const rTop = rb * (1 + 0.62 * f);
   const belly = 0.26 * (f < 0 ? 1 + (-f) * 0.9 : 1 - f * 0.7);
-  const r = t => rb * (1 - t) + rTop * t + rb * belly * Math.sin(Math.PI * Math.min(1, t * 1.05)) * p;
-  if (u < 0.1) return [lerp(0.001, rb, u / 0.1), 0];
+  const foot = t => trim * 0.17 * (1 - smooth(0.05, 0.13, t));      // trimming cuts in a foot ring
+  const r = t => rb * (1 - t) + rTop * t + rb * belly * Math.sin(Math.PI * Math.min(1, t * 1.05)) * p - foot(t);
+  if (u < 0.1) return [lerp(0.001, rb - trim * 0.17, u / 0.1), 0];
   if (u < 0.55) { const t = (u - 0.1) / 0.45; return [r(t), h * t]; }
   if (u < 0.6) { const a = (u - 0.55) / 0.05 * Math.PI; return [r(1) - w / 2 + Math.cos(a) * w / 2, h + Math.sin(a) * 0.05]; }
-  if (u < 0.92) { const t = 1 - (u - 0.6) / 0.32; return [Math.max(0.03, r(t) - w), Math.max(floor, h * t)]; }
-  return [lerp(Math.max(0.03, r(0) - w), 0.001, (u - 0.92) / 0.08), floor];
+  if (u < 0.92) { const t = 1 - (u - 0.6) / 0.32; return [Math.max(0.03, r(t) + foot(t) - w), Math.max(floor, h * t)]; }
+  return [lerp(Math.max(0.03, r(0) + foot(0) - w), 0.001, (u - 0.92) / 0.08), floor];
 }
-let lastKey = '';
-function rebuildClay() {
-  const p = S.pull, f = S.flare, wob = (1 - S.center) * (S.clay ? 1 : 0);
-  const open = smooth(0, 0.25, p);
-  const k = [p.toFixed(3), f.toFixed(3), wob.toFixed(3)].join();
-  if (k === lastKey) return; lastKey = k;
+function outerR(y, p, f, trim) { const t = clamp(y / potH(p), 0, 1); return potPoint(0.1 + 0.45 * t, p, f, trim)[0]; }
+function potGeometry(p, f, trim, wob, open) {
   const pts = [];
   for (let i = 0; i < N; i++) {
-    const u = i / (N - 1), a = lumpPoint(u), b = potPoint(u, p, f);
+    const u = i / (N - 1), a = lumpPoint(u), b = potPoint(u, p, f, trim);
     pts.push(new THREE.Vector2(lerp(a[0], b[0], open), lerp(a[1], b[1], open)));
   }
   const g = new THREE.LatheGeometry(pts, 96);
-  const pos = g.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), ang = Math.atan2(z, x);
-    const s = 1 + wob * (0.09 * Math.sin(3 * ang + y * 2.2) + 0.05 * Math.sin(5 * ang - y));
-    pos.setX(i, x * s + wob * 0.16); pos.setZ(i, z * s);
+  if (wob > 0) {
+    const pos = g.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), ang = Math.atan2(z, x);
+      const s = 1 + wob * (0.09 * Math.sin(3 * ang + y * 2.2) + 0.05 * Math.sin(5 * ang - y));
+      pos.setX(i, x * s + wob * 0.16); pos.setZ(i, z * s);
+    }
   }
   g.computeVertexNormals();
-  g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(pos.count * 3), 3));
-  clay.geometry.dispose(); clay.geometry = g;
-  paintGlaze(true);
+  return g;
 }
-function paintGlaze(force) {
+let lastKey = '';
+function rebuildClay() {
+  const p = S.pull, f = S.flare, wob = (1 - S.center) * (S.clay ? 1 : 0), open = smooth(0, 0.25, p);
+  const k = [p.toFixed(3), f.toFixed(3), wob.toFixed(3), S.trim.toFixed(3)].join();
+  if (k === lastKey) return; lastKey = k;
+  const g = potGeometry(p, f, S.trim, wob, open);
+  g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3));
+  clay.geometry.dispose(); clay.geometry = g;
+  paintGlaze();
+  placeStamp();
+}
+function baseColor() { return S.chapter >= 2 ? BISQUE : S.chapter === 1 ? LEATHER : WET; }
+function paintGlaze() {
   const g = clay.geometry, pos = g.attributes.position, col = g.attributes.color;
   if (!col) return;
-  const base = S.fired && !S.glaze ? BISQUE : WET;
-  const top = S.glaze ? GLAZES[S.glaze].color : base;
-  const hMax = lerp(1.05, 3.3, S.pull) + 0.06;
+  const base = baseColor();
+  const top = S.glaze ? (S.result ? S.result.glazeColor : GLAZES[S.glaze].color) : base;
+  const hMax = potH(S.pull) + 0.06;
   const c = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
     const y = pos.getY(i), ang = Math.atan2(pos.getZ(i), pos.getX(i));
     const drip = 0.07 * Math.sin(ang * 7) + 0.04 * Math.sin(ang * 13 + 1);
     const line = 1 - S.cover * 1.15 + drip;
-    const m = S.glaze ? smooth(line - 0.03, line + 0.03, y / hMax) : 0;
-    c.copy(S.glaze ? S.from : base).lerp(top, m);
-    if (S.fired && S.glaze) c.multiplyScalar(0.92);
+    // the foot stays unglazed, like a real piece (glaze on the foot would fuse it to the kiln shelf)
+    const footBare = y < 0.12 ? 1 : 0;
+    const m = S.glaze ? smooth(line - 0.03, line + 0.03, y / hMax) * (1 - footBare) : 0;
+    c.copy(S.glaze ? (footBare ? base : S.from) : base).lerp(top, m);
+    if (S.fired && S.glaze) c.multiplyScalar(0.94);
     col.setXYZ(i, c.r, c.g, c.b);
   }
   col.needsUpdate = true;
 }
 
+// stamp: a small square seal pressed into the lower wall
+const stampMesh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.03), new THREE.MeshStandardMaterial({ color:'#4a2416', roughness:0.9 }));
+stampMesh.visible = false; marks.add(stampMesh);
+function placeStamp() {
+  stampMesh.visible = S.stamp >= 1;
+  if (!stampMesh.visible) return;
+  const y = 0.34, r = outerR(y, S.pull, S.flare, S.trim);
+  stampMesh.position.set(0, y, r - 0.005); stampMesh.rotation.set(0, 0, 0);
+}
+
+// cracks: a dark zigzag that starts at the foot and climbs the wall
+function crackMeshes(p, f, trim, seed, n) {
+  const group = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color:'#120a06' });
+  let s = seed * 1000;
+  const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+  for (let c = 0; c < n; c++) {
+    const a0 = rnd() * Math.PI * 2, top = lerp(0.45, 1.0, rnd()) * Math.min(1, potH(p) * 0.45);
+    const pts = [];
+    for (let k = 0; k <= 10; k++) {
+      const y = 0.01 + top * k / 10, a = a0 + (k % 2 ? 1 : -1) * (0.025 + rnd() * 0.04);
+      const r = outerR(y, p, f, trim) + 0.006;
+      pts.push(new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r));
+    }
+    group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.018, 5), mat));
+    if (c === 0) group.userData.a0 = a0;
+  }
+  return group;
+}
+let crackGroup = null;
+function setCracks(n) {
+  if (crackGroup) { marks.remove(crackGroup); crackGroup = null; }
+  if (n > 0) { crackGroup = crackMeshes(S.pull, S.flare, S.trim, S.seed, n); marks.add(crackGroup); }
+}
+
 // ------------------------------------------------------------
-// 5. Sound, made in the browser (no files)
+// 6. Kiln result: what makes a foot crack
+// ------------------------------------------------------------
+function shapeName(f) { return f < -0.35 ? 'vase' : f > 0.35 ? 'bowl' : 'cup'; }
+function fireResult() {
+  // real reasons a foot splits in the kiln: a thick, untrimmed foot dries and shrinks
+  // unevenly; an uncompressed floor; very thin tall walls; opening the kiln mid-firing.
+  const why = [];
+  let risk = 0.14;
+  if (S.trim < 1) { risk += 0.24; why.push('The foot was never trimmed, so the bottom stayed thick. Thick and thin parts shrink at different speeds.'); }
+  if (S.sponge < 1) { risk += 0.1; why.push('The floor was not pressed down with the sponge.'); }
+  if (S.pull > 0.97) { risk += 0.06; why.push('The walls were pulled very tall and thin.'); }
+  if (Math.abs(S.flare) > 0.85) { risk += 0.06; why.push('The rim was pushed far out of line.'); }
+  if (S.interrupts > 0) { risk += 0.12 * Math.min(2, S.interrupts); why.push('The kiln was opened while it was still firing.'); }
+  risk = clamp(risk, 0.06, 0.75);
+  const cracked = Math.random() < risk;
+  // glazes never come out exactly the same twice
+  const g = S.glaze ? GLAZES[S.glaze].color.clone().offsetHSL((Math.random() - 0.5) * 0.04, (Math.random() - 0.5) * 0.12, (Math.random() - 0.5) * 0.06) : null;
+  let note;
+  if (cracked) note = why.length ? why[Math.floor(Math.random() * why.length)] : 'You did everything right. Sometimes the kiln just decides.';
+  else note = risk > 0.35 ? 'It survived, but it was lucky. ' + (why[0] || '') : 'Clean all the way around. The good mornings are worth the bad ones.';
+  return { cracked, note, risk, glazeColor:g, n: cracked ? 1 + (Math.random() < 0.35 ? 1 : 0) : 0 };
+}
+
+// shelf: finished pieces stay between visits (this browser only)
+let shelfRecs = [];
+try { shelfRecs = JSON.parse(localStorage.getItem('ppw-shelf') || '[]'); } catch (e) { shelfRecs = []; }
+function saveShelf() { try { localStorage.setItem('ppw-shelf', JSON.stringify(shelfRecs.slice(-8))); } catch (e) {} }
+function shelfPotMesh(r) {
+  const g = potGeometry(r.p, r.f, r.trim, 0, 1);
+  const col = new THREE.Color(r.color);
+  const m = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ color:col, roughness:r.glazed ? 0.18 : 0.75, clearcoat:r.glazed ? 1 : 0 }));
+  m.castShadow = true;
+  if (r.cracks) m.add(crackMeshes(r.p, r.f, r.trim, r.seed, r.cracks));
+  return m;
+}
+function refreshShelf() {
+  shelfPots.clear();
+  const recs = shelfRecs.slice(-8);
+  recs.forEach((r, i) => {
+    const m = shelfPotMesh(r), sc = 0.42;
+    m.scale.setScalar(sc);
+    const row = i < 4 ? 0 : 1, col = i % 4;
+    m.position.set(-2.25 + col * 1.5, row === 0 ? 3.17 : 1.47, 0.05);
+    m.rotation.y = r.seed * 6;
+    shelfPots.add(m);
+  });
+  const list = document.getElementById('shelfList');
+  list.innerHTML = recs.length ? recs.map((r, i) => `<div><b>No. ${i + 1} · ${r.name}</b>${r.date}<br><span class="${r.cracks ? 'bad' : ''}">${r.cracks ? 'foot cracked' : 'came out whole'}</span>${r.stamped ? ' · signed' : ''}</div>`).join('')
+    : '<div><b>The shelf is empty</b>Finish a piece and it will wait here</div>';
+}
+refreshShelf();
+
+// ------------------------------------------------------------
+// 7. Sound, made in the browser (no files)
 // ------------------------------------------------------------
 let ac = null, chans = {};
 function noiseBuf() {
@@ -1295,7 +1508,9 @@ function startAudio() {
   chans.scrape = chan('bandpass', 2600, 3);
   chans.pour = chan('bandpass', 1300, 2.5);
   chans.fire = chan('lowpass', 420, 0.7);
-  // quiet studio room tone so the space never feels dead
+  chans.sponge = chan('bandpass', 450, 1.5);
+  chans.trim = chan('highpass', 3500, 1);
+  chans.rain = chan('bandpass', 5200, 0.4);         // evening rain on the window
   const amb = ac.createGain(); amb.gain.value = 0; amb.connect(ac.destination);
   amb.gain.setTargetAtTime(0.035, ac.currentTime, 2);
   [110, 164.8, 220.5].forEach((fq, i) => {
@@ -1307,13 +1522,14 @@ function startAudio() {
   });
   const room = chan('lowpass', 300, 0.5); room.g.gain.value = 0.02;
 }
-function blip(f) {
+function tone(f, dur, vol, type = 'triangle', at = 0) {
   if (!ac) return;
-  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
-  o.type = 'triangle'; o.frequency.value = f;
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.08, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
-  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.55);
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at;
+  o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.05);
 }
+const blip = f => tone(f, 0.5, 0.08);
 function setLevel(c, v) { if (c) c.g.gain.setTargetAtTime(v, ac.currentTime, 0.08); }
 function thud() {
   if (!ac) return;
@@ -1322,14 +1538,23 @@ function thud() {
   g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
   o.connect(g).connect(ac.destination); o.start(); o.stop(t + 0.4);
 }
-function chime() {
+function chime() { [880, 1320, 1760].forEach((f, i) => tone(f, 2.4, 0.16, 'sine', i * 0.12)); }
+function crackSound() {   // a dry tick, then a low disappointed note
   if (!ac) return;
-  [880, 1320, 1760].forEach((f, i) => {
-    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * 0.12;
-    o.type = 'sine'; o.frequency.value = f;
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.4);
-    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 2.5);
-  });
+  const b = ac.createBufferSource(); b.buffer = noiseBuf();
+  const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3000;
+  const g = ac.createGain(), t = ac.currentTime; g.gain.setValueAtTime(0.4, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+  b.connect(hp).connect(g).connect(ac.destination); b.start(t, Math.random()); b.stop(t + 0.08);
+  tone(196, 1.6, 0.1, 'sine', 0.25); tone(185, 1.8, 0.08, 'sine', 0.45);
+}
+function doorSound() {
+  if (!ac) return;
+  const b = ac.createBufferSource(); b.buffer = noiseBuf();
+  const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 6;
+  const g = ac.createGain(), t = ac.currentTime;
+  f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(900, t + 0.9);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.15, t + 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
+  b.connect(f).connect(g).connect(ac.destination); b.start(t); b.stop(t + 1.2);
 }
 function crackle() {
   if (!ac || Math.random() > 0.08) return;
@@ -1339,14 +1564,13 @@ function crackle() {
 }
 
 // ------------------------------------------------------------
-// 6. Camera + markers (js-aruco, same as week 3)
+// 8. Camera + markers (js-aruco, same as week 3)
 // ------------------------------------------------------------
 const video = document.createElement('video'); video.playsInline = true; video.muted = true;
 const vc = document.getElementById('vc'), vx = vc.getContext('2d', { willReadFrequently:true });
 const detector = new AR.Detector();
 let camOn = false;
-const NAMES = { 10:'Wheel base', 11:'Clay', 12:'Wheel', 13:'Hands', 14:'Rib', 15:'Celadon', 16:'Snow white', 17:'Tenmoku', 18:'Kiln' };
-const track = {}; // per id: last angle, first size, last seen time
+const track = {};
 
 document.getElementById('startCam').addEventListener('click', e => {
   startAudio();
@@ -1360,12 +1584,13 @@ document.getElementById('startCam').addEventListener('click', e => {
 const angleOf = m => Math.atan2(m.corners[1].y - m.corners[0].y, m.corners[1].x - m.corners[0].x);
 const sizeOf = m => { let s = 0; for (let i = 0; i < 4; i++) { const a = m.corners[i], b = m.corners[(i + 1) % 4]; s += Math.hypot(a.x - b.x, a.y - b.y); } return s / 4; };
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+const emptyUse = () => ({ clay:false, wheel:0, hands:0, ribT:null, glaze:null, kiln:false, sponge:false, wire:false, trim:false, stamp:false, shelf:false });
 
 function readCamera(now) {
   if (!camOn || video.readyState < 2) return null;
   vx.drawImage(video, 0, 0, vc.width, vc.height);
   const ms = detector.detect(vx.getImageData(0, 0, vc.width, vc.height));
-  const out = { clay:false, wheel:0, hands:0, ribT:null, glaze:null, kiln:false };
+  const out = emptyUse();
   ms.forEach(m => {
     vx.beginPath(); vx.moveTo(m.corners[0].x, m.corners[0].y);
     for (let i = 1; i < 4; i++) vx.lineTo(m.corners[i].x, m.corners[i].y);
@@ -1374,14 +1599,21 @@ function readCamera(now) {
     const ang = angleOf(m), size = sizeOf(m);
     if (!t.seen || now - t.seen > 800) { t.ang0 = ang; t.size0 = size; t.ang = ang; }
     t.seen = now;
-    if (m.id === ID.clay) out.clay = true;
-    if (m.id === ID.wheel) { out.wheel = Math.min(1, Math.abs(wrap(ang - t.ang)) * 6); }
-    if (m.id === ID.hands) { out.hands = clamp((size / t.size0 - 1) / 0.6, 0, 1) + 0.0001; }
-    if (m.id === ID.rib) { out.ribT = clamp(-wrap(ang - t.ang0) / 0.9, -1, 1); }
-    if (m.id === ID.celadon) out.glaze = 'celadon';
-    if (m.id === ID.white) out.glaze = 'white';
-    if (m.id === ID.tenmoku) out.glaze = 'tenmoku';
-    if (m.id === ID.kiln) out.kiln = true;
+    switch (m.id) {
+      case ID.clay: out.clay = true; break;
+      case ID.wheel: out.wheel = Math.min(1, Math.abs(wrap(ang - t.ang)) * 6); break;
+      case ID.hands: out.hands = clamp((size / t.size0 - 1) / 0.6, 0, 1) + 0.0001; break;
+      case ID.rib: out.ribT = clamp(-wrap(ang - t.ang0) / 0.9, -1, 1); break;
+      case ID.celadon: out.glaze = 'celadon'; break;
+      case ID.white: out.glaze = 'white'; break;
+      case ID.tenmoku: out.glaze = 'tenmoku'; break;
+      case ID.kiln: out.kiln = true; break;
+      case ID.sponge: out.sponge = true; break;
+      case ID.wire: out.wire = true; break;
+      case ID.trim: out.trim = true; break;
+      case ID.stamp: out.stamp = true; break;
+      case ID.shelf: out.shelf = true; break;
+    }
     t.ang = ang;
   });
   document.getElementById('seen').textContent = ms.length ? 'Seeing ' + ms.map(m => NAMES[m.id] || 'ID ' + m.id).join(', ') : 'No tools seen';
@@ -1389,12 +1621,13 @@ function readCamera(now) {
 }
 
 // ------------------------------------------------------------
-// 7. Keys and buttons (hold to use), for demos without a camera
+// 9. Keys and buttons (hold to use), for demos without a camera
 // ------------------------------------------------------------
 const held = new Set();
 function press(k, on) {
+  k = k.toLowerCase();
   startAudio();
-  if (k === '0' && on) return resetAll();
+  if (k === '0') { if (on) newDay(); return; }
   on ? held.add(k) : held.delete(k);
   document.querySelectorAll(`[data-k="${k}"]`).forEach(b => b.classList.toggle('active', on));
 }
@@ -1407,64 +1640,113 @@ document.querySelectorAll('[data-k]').forEach(b => {
 });
 let keyHands = 0;
 function readKeys(dt) {
-  const out = { clay:held.has('1'), wheel:held.has('2') ? 1 : 0, hands:0, ribT:null, glaze:null, kiln:held.has('9') };
-  keyHands = held.has('3') ? Math.min(1, keyHands + dt * 0.28) : 0;
+  const out = emptyUse();
+  out.clay = held.has('1'); out.wheel = held.has('2') ? 1 : 0; out.kiln = held.has('9');
+  keyHands = held.has('3') ? Math.min(0.88, keyHands + dt * 0.28) : 0;
   if (held.has('3')) out.hands = Math.max(keyHands, S.pull + 0.0001);
   if (held.has('4')) out.ribT = -1; if (held.has('5')) out.ribT = 1;
   if (held.has('6')) out.glaze = 'celadon'; if (held.has('7')) out.glaze = 'white'; if (held.has('8')) out.glaze = 'tenmoku';
+  out.sponge = held.has('s'); out.wire = held.has('c'); out.trim = held.has('t'); out.stamp = held.has('n'); out.shelf = held.has('h');
   return out;
 }
-document.getElementById('reset').addEventListener('click', resetAll);
 document.getElementById('save').addEventListener('click', () => {
   const a = document.createElement('a'); a.download = 'my-pot.png'; a.href = renderer.domElement.toDataURL('image/png'); a.click();
 });
 
-function resetAll() {
-  Object.assign(S, { clay:false, drop:0, speed:0, center:0, pull:0, flare:0, flareT:0, glaze:null, cover:0, from:WET.clone(), fire:0, fired:false, shaped:false });
+// ------------------------------------------------------------
+// 10. Chapters: a card between times of day
+// ------------------------------------------------------------
+const chEl = document.getElementById('chapter');
+let transT = 99, pendingChapter = -1;
+function goChapter(n) {
+  pendingChapter = n; transT = 0;
+  const c = CHAPTERS[n];
+  document.getElementById('chTime').textContent = c.time;
+  document.getElementById('chTitle').textContent = c.title;
+  document.getElementById('chLine').textContent = c.line;
+  document.getElementById('chKo').textContent = c.ko;
+  chEl.classList.add('on');
+}
+function chapterTick(dt) {
+  if (transT > 50) return;
+  transT += dt;
+  if (pendingChapter >= 0 && transT > 0.9) {      // switch while the card covers the screen
+    S.chapter = pendingChapter; pendingChapter = -1;
+    S.speed = 0; lastKey = ''; paintGlaze();
+    if (S.chapter === 4) { S.revealT = 0; }
+  }
+  if (transT > 3.4) { chEl.classList.remove('on'); transT = 99; }
+}
+const busy = () => transT < 3.0;
+
+document.getElementById('begin').addEventListener('click', () => {
+  startAudio();
+  const intro = document.getElementById('intro'); intro.style.opacity = 0; setTimeout(() => intro.remove(), 900);
+  goChapter(0);
+});
+function newDay() {
+  Object.assign(S, freshState());
   clay.visible = false; lastKey = ''; clayMat.roughness = 0.85; clayMat.clearcoat = 0;
-  document.getElementById('done').style.opacity = 0;
+  setCracks(0); stampMesh.visible = false;
+  document.getElementById('result').classList.remove('on');
+  goChapter(0);
 }
 
 // ------------------------------------------------------------
-// 8. Rules: what each tool does to the clay
+// 11. Rules: what each tool does to the clay
 // ------------------------------------------------------------
 const hintEl = document.getElementById('hint');
 let hint = '';
-function say(t) { if (t !== hint) { hint = t; hintEl.textContent = t; } }
+function say(t) { if (t !== hint) { hint = t; if (t) hintEl.textContent = t; hintEl.style.opacity = t ? 1 : 0; } }
 
-function step(dt, now) {
+function step(dt, now, rawDt) {
   const cam = readCamera(now), keys = readKeys(dt);
-  use.clay = (cam && cam.clay) || keys.clay;
-  use.wheel = Math.max(cam ? cam.wheel : 0, keys.wheel);
-  use.hands = Math.max(cam ? cam.hands : 0, keys.hands);
-  use.ribT = keys.ribT ?? (cam ? cam.ribT : null);
-  use.glaze = keys.glaze || (cam ? cam.glaze : null);
-  use.kiln = (cam && cam.kiln) || keys.kiln;
-  const ready = !S.fired && S.fire === 0;
+  const c = cam || emptyUse();
+  Object.assign(use, {
+    clay:c.clay || keys.clay, wheel:Math.max(c.wheel, keys.wheel), hands:Math.max(c.hands, keys.hands),
+    ribT:keys.ribT ?? c.ribT, glaze:keys.glaze || c.glaze, kiln:c.kiln || keys.kiln,
+    sponge:c.sponge || keys.sponge, wire:c.wire || keys.wire, trim:c.trim || keys.trim, stamp:c.stamp || keys.stamp, shelf:c.shelf || keys.shelf,
+  });
+  chapterTick(rawDt);
+  const ch = S.chapter, free = !busy();
 
   // clay
-  if (use.clay && !S.clay) { S.clay = true; S.drop = 0; clay.visible = true; lastKey = ''; }
+  if (free && use.clay && !S.clay && ch === 0) { S.clay = true; S.drop = 0; clay.visible = true; lastKey = ''; }
   if (S.clay && S.drop < 1) { S.drop = Math.min(1, S.drop + dt * 1.6); if (S.drop >= 0.55 && S.drop - dt * 1.6 < 0.55) thud(); }
 
   // wheel: turning the dial kicks the wheel, it slows down by itself
-  S.speed = clamp(S.speed + use.wheel * dt * 2.2 - dt * 0.04, 0, 1);
-  if (S.clay && S.speed > 0.25) S.center = Math.min(1, S.center + dt * 0.45 * S.speed);
+  const wheelOk = free && (ch === 0 || ch === 1);
+  S.speed = clamp(S.speed + (wheelOk ? use.wheel : 0) * dt * 2.2 - dt * 0.04, 0, 1);
+  if (ch === 0 && S.clay && S.speed > 0.25) S.center = Math.min(1, S.center + dt * 0.45 * S.speed);
 
-  // hands: lift the card toward the camera to pull the walls up
-  const canPull = S.clay && S.center > 0.6 && S.speed > 0.2 && ready;
-  if (use.hands > 0 && canPull) S.pull = Math.max(S.pull, Math.min(use.hands, S.pull + dt * 0.35));
+  // throwing (morning)
+  const throwing = free && ch === 0 && S.clay;
+  const canPull = throwing && S.center > 0.6 && S.speed > 0.2;
+  if (use.hands > 0 && canPull) S.pull = Math.min(1, Math.max(S.pull, Math.min(use.hands, S.pull + dt * 0.35)));
   if (S.pull > 0.3) S.shaped = true;
-
-  // rib: turning the rib card changes the rim
-  const canRib = S.shaped && S.speed > 0.1 && ready;
+  const canSponge = throwing && S.center >= 0.6 && S.speed > 0.1;
+  if (use.sponge && canSponge) S.sponge = Math.min(1, S.sponge + dt * 0.5);
+  const canRib = throwing && S.shaped && S.speed > 0.1;
   if (use.ribT !== null && canRib) S.flareT = use.ribT;
   S.flare = lerp(S.flare, S.flareT, Math.min(1, dt * 1.8));
+  const canCut = throwing && S.shaped;
+  if (use.wire && canCut) {
+    S.cutP = Math.min(1, S.cutP + dt / 1.3);
+    if (S.cutP >= 1 && !S.cut) { S.cut = true; blip(784); goChapter(1); }
+  }
 
-  // glaze: tip a bottle over the pot
-  const canGlaze = S.shaped && !S.fired && S.fire === 0;
+  // leather hard (afternoon)
+  const canTrim = free && ch === 1 && S.speed > 0.1;
+  if (use.trim && canTrim) S.trim = Math.min(1, S.trim + dt / 3);
+  const canStamp = free && ch === 1;
+  if (use.stamp && canStamp && S.stamp < 1) { S.stamp = Math.min(1, S.stamp + dt / 1.0); if (S.stamp >= 1) { thud(); placeStamp(); } }
+
+  // glaze: reaching for a bottle after the pot is cut means a week has passed (bisque)
+  if (free && use.glaze && S.cut && ch === 1) goChapter(2);
+  const canGlaze = free && ch === 2;
   if (use.glaze && canGlaze) {
     if (S.glaze !== use.glaze) {
-      if (S.glaze) S.from = new THREE.Color().copy(S.from).lerp(GLAZES[S.glaze].color, S.cover);
+      S.from = S.glaze ? new THREE.Color().copy(S.from).lerp(GLAZES[S.glaze].color, S.cover) : baseColor().clone();
       S.glaze = use.glaze; S.cover = 0;
     }
     S.cover = Math.min(1, S.cover + dt * 0.32);
@@ -1472,110 +1754,190 @@ function step(dt, now) {
     clayMat.roughness = lerp(0.85, 0.42, S.cover);
   }
 
-  // kiln: cover the wheel to fire
-  if (use.kiln && S.shaped && !S.fired) {
-    S.fire = Math.min(1, S.fire + dt / 5);
-    if (S.fire >= 1) {
-      S.fired = true; paintGlaze(); chime();
-      clayMat.roughness = S.glaze ? 0.16 : 0.7; clayMat.clearcoat = S.glaze ? 1 : 0;
-      document.getElementById('doneSub').textContent = (S.glaze ? GLAZES[S.glaze].name + ' glaze, ' : 'Unglazed bisque, ') + (S.flare < -0.35 ? 'a vase' : S.flare > 0.35 ? 'a wide bowl' : 'a cup');
-      document.getElementById('done').style.opacity = 1;
-    }
+  // kiln: covering the pot at the end of the day starts the night firing
+  if (free && use.kiln && S.cut && (ch === 1 || ch === 2)) goChapter(3);
+  const firing = free && ch === 3 && use.kiln && !S.fired;
+  if (firing) {
+    S.fire = Math.min(1, S.fire + dt / 6);
+    if (S.fire >= 1) { S.fired = true; goChapter(4); }
   }
+  if (S.wasFiring && !firing && ch === 3 && !S.fired && S.fire > 0.05 && free) S.interrupts++;
+  S.wasFiring = firing;
 
-  // hint line
-  if (S.fired) say('Drag to look around. Save the image, or press 0 to make another');
-  // a tool is in use but can't work yet: say why, so it never fails silently
-  else if (use.ribT !== null && !canRib) say(!S.clay ? 'Put the clay on the wheel first' : !S.shaped ? 'Pull the walls up with the hands first, then use the rib' : S.fire > 0 ? 'The pot is in the kiln, the rim can\'t change now' : 'The wheel stopped. Turn the wheel card (or hold 2), then use the rib');
-  else if (use.hands > 0 && S.clay && !canPull && !S.shaped) say(S.center < 0.6 ? 'Center the clay first: turn the wheel card (or hold 2)' : 'The wheel stopped. Turn the wheel card (or hold 2), then lift the hands');
-  else if (!S.clay) say(use.wheel || use.hands || use.glaze || use.kiln ? 'Put the clay on the wheel first' : 'Drop the clay card on the wheel base');
-  else if (S.center < 0.6) say(S.speed > 0.25 ? 'Keep it spinning, the clay is centering' : 'Turn the wheel card to spin the wheel');
-  else if (!S.shaped) say(S.speed < 0.2 ? 'Spin the wheel again' : use.hands ? 'Keep lifting slowly' : 'Hold the hands card and lift it toward the camera');
-  else if (S.fire > 0) say(use.kiln ? 'Firing... ' + Math.round(S.fire * 100) + '%' : 'Keep the kiln card over the wheel to finish firing (' + Math.round(S.fire * 100) + '%)');
-  else if (!S.glaze) say(use.ribT !== null && !canRib ? 'Spin the wheel to use the rib' : 'Shape the rim with the rib, or tip a glaze bottle');
-  else if (use.glaze && S.cover < 1) say('Pouring ' + GLAZES[use.glaze].name);
-  else say(S.cover < 0.6 ? 'Keep pouring ' + GLAZES[S.glaze].name + ', or cover with the kiln card to fire' : 'Cover the wheel with the kiln card to fire it');
+  // next morning: open the door, wait, then see what happened
+  if (ch === 4 && S.revealT >= 0 && free) {
+    const before = S.revealT; S.revealT += dt;
+    if (before === 0 || (before < 0.05 && S.revealT >= 0.05)) doorSound();
+    if (before < 2.2 && S.revealT >= 2.2) reveal();
+  }
+  // after the reveal, picking up fresh clay starts a new day (works with cards only)
+  if (ch === 4 && S.revealed && free && use.clay) { S.newT = (S.newT || 0) + dt; if (S.newT > 1.2) newDay(); } else S.newT = 0;
 
+  sayHint(ch, { canPull, canRib, canSponge, canTrim, firing });
   updateSteps();
 
-  // sound levels
   if (ac) {
     chans.motor.o.frequency.setTargetAtTime(35 + S.speed * 70, ac.currentTime, 0.1);
     setLevel(chans.motor, S.speed * 0.06);
     setLevel(chans.wet, use.hands > 0 && canPull ? 0.22 : 0);
     setLevel(chans.scrape, use.ribT !== null && canRib ? 0.1 : 0);
+    setLevel(chans.sponge, use.sponge && canSponge && S.sponge < 1 ? 0.2 : 0);
+    setLevel(chans.trim, use.trim && canTrim && S.trim < 1 ? 0.05 : 0);
     setLevel(chans.pour, use.glaze && canGlaze && S.cover < 1 ? 0.18 : 0);
-    setLevel(chans.fire, use.kiln && S.shaped && !S.fired ? 0.35 : 0);
-    if (use.kiln && S.shaped && !S.fired) crackle();
+    setLevel(chans.fire, firing ? 0.35 : ch === 3 ? 0.08 : 0);
+    setLevel(chans.rain, ch === 2 ? 0.025 : 0);
+    if (firing) crackle();
   }
-  return { canPull, canRib, canGlaze };
+  return { canPull, canRib, canGlaze, canSponge, canTrim, canCut, firing };
 }
 
-const stepEls = [...document.querySelectorAll('#steps li')];
+function reveal() {
+  S.result = fireResult(); S.revealed = true;
+  paintGlaze();
+  clayMat.roughness = S.glaze ? 0.16 : 0.7; clayMat.clearcoat = S.glaze ? 1 : 0;
+  setCracks(S.result.n);
+  if (crackGroup) spin = crackGroup.userData.a0 - Math.PI / 2 - 0.4;   // turn the crack toward the viewer, it drifts past slowly
+  S.result.cracked ? crackSound() : chime();
+  const name = (S.glaze ? GLAZES[S.glaze].name : 'Unglazed') + ' ' + shapeName(S.flare);
+  document.getElementById('resTitle').textContent = name.charAt(0).toUpperCase() + name.slice(1);
+  const v = document.getElementById('resVerdict');
+  v.textContent = S.result.cracked ? 'The foot cracked.' : 'It came out whole.';
+  v.className = 'verdict ' + (S.result.cracked ? 'bad' : 'good');
+  document.getElementById('resWhy').textContent = S.result.note;
+  document.getElementById('result').classList.add('on');
+  // it goes on the shelf, cracks and all
+  const finalColor = S.glaze ? S.result.glazeColor.clone().multiplyScalar(0.94) : BISQUE;
+  shelfRecs.push({ p:S.pull, f:S.flare, trim:S.trim, seed:S.seed, cracks:S.result.n, color:'#' + finalColor.getHexString(), glazed:!!S.glaze,
+    stamped:S.stamp >= 1, name, date:new Date().toLocaleDateString('en-US', { month:'short', day:'numeric' }) });
+  saveShelf(); refreshShelf();
+}
+
+function sayHint(ch, can) {
+  if (busy()) return say('');
+  if (use.shelf) return say(shelfRecs.length ? 'Your shelf. Every piece stays, cracks and all' : 'Nothing on the shelf yet');
+  if (ch === 0) {
+    if (!S.clay) return say(use.wheel || use.hands || use.glaze || use.kiln ? 'Put the clay on the wheel first' : 'Drop the clay card on the wheel base');
+    if (use.glaze || use.kiln || use.trim || use.stamp) return say('Still wet. Finish throwing, then cut the pot off with the wire');
+    if (use.ribT !== null && !can.canRib) return say(!S.shaped ? 'Pull the walls up with the hands first, then use the rib' : 'The wheel stopped. Turn the wheel card (or hold 2), then use the rib');
+    if (use.hands > 0 && !can.canPull) return say(S.center < 0.6 ? 'Center the clay first: turn the wheel card (or hold 2)' : 'The wheel stopped. Turn the wheel card (or hold 2), then lift the hands');
+    if (use.sponge && !can.canSponge) return say(S.center < 0.6 ? 'Center the clay before you press the floor' : 'Spin the wheel, then press the floor with the sponge');
+    if (use.sponge) return say(S.sponge < 1 ? 'Pressing the floor down so it won\'t crack later' : 'The floor is compressed');
+    if (use.wire && !S.shaped) return say('Throw the pot first, then cut it off');
+    if (use.wire) return say('Pulling the wire under the pot...');
+    if (S.center < 0.6) return say(S.speed > 0.25 ? 'Keep it spinning, the clay is centering' : 'Turn the wheel card to spin the wheel');
+    if (!S.shaped) return say(S.speed < 0.2 ? 'Spin the wheel again' : use.hands ? 'Keep lifting slowly' : 'Hold the hands card and lift it toward the camera');
+    return say('Press the floor with the sponge, shape the rim with the rib, or cut it off with the wire');
+  }
+  if (ch === 1) {
+    if (use.trim && !can.canTrim) return say('Spin the wheel to trim the foot');
+    if (use.trim) return say(S.trim < 1 ? 'Trimming the foot ring...' : 'The foot is trimmed');
+    if (use.stamp) return say(S.stamp < 1 ? 'Pressing your stamp...' : 'Signed');
+    return say('Trim the foot and press your stamp, or reach for a glaze');
+  }
+  if (ch === 2) {
+    if (use.glaze && S.cover < 1) return say('Pouring ' + GLAZES[use.glaze].name);
+    if (!S.glaze) return say('Tip a glaze bottle over the pot');
+    return say(S.cover < 0.6 ? 'Keep pouring, or cover the pot with the kiln card' : 'Cover the pot with the kiln card to fire it');
+  }
+  if (ch === 3) {
+    if (can.firing) return say('Firing... ' + Math.round(S.fire * 100) + '%');
+    return say(S.fire > 0 ? 'Opening the kiln mid-firing is risky. Cover it again (' + Math.round(S.fire * 100) + '%)' : 'Keep the kiln card over the pot');
+  }
+  if (ch === 4) return say(!S.revealed ? 'The kiln is still warm...' : use.clay ? 'Starting a new day...' : 'Hold up the shelf card to see all your pieces, or the clay card to start a new day');
+}
+
+const stepEls = [...document.querySelectorAll('#steps li[data-s]')], chEls = [...document.querySelectorAll('#steps li.ch')];
+const STEP_CH = { clay:0, wheel:0, hands:0, sponge:0, rib:0, wire:0, trim:1, stamp:1, glaze:2, kiln:3, open:4 };
+const OPTIONAL = { sponge:1, rib:1, trim:1, stamp:1 };
 const doneBefore = {};
 function updateSteps() {
-  const done = { clay:S.clay, wheel:S.center >= 0.6, hands:S.shaped, rib:Math.abs(S.flareT) > 0.3, glaze:S.cover > 0.6, kiln:S.fired };
-  const order = ['clay', 'wheel', 'hands', 'rib', 'glaze', 'kiln'];
-  // rib and glaze are optional: once a later step has started, don't keep pointing back at them
-  const skipped = { rib:!!S.glaze || S.fire > 0, glaze:S.fire > 0 };
-  const now = order.find(k => !done[k] && !skipped[k]);
-  const active = { clay:use.clay, wheel:use.wheel > 0, hands:use.hands > 0, rib:use.ribT !== null, glaze:!!use.glaze, kiln:use.kiln };
-  order.forEach((k, i) => { if (done[k] && !doneBefore[k] && k !== 'kiln') blip([523, 587, 659, 784, 880][i]); doneBefore[k] = done[k]; });
+  const done = { clay:S.clay, wheel:S.center >= 0.6, hands:S.shaped, sponge:S.sponge >= 1, rib:Math.abs(S.flareT) > 0.3, wire:S.cut,
+    trim:S.trim >= 1, stamp:S.stamp >= 1, glaze:S.cover > 0.6, kiln:S.fired, open:S.revealed };
+  const order = Object.keys(STEP_CH);
+  const skipped = k => !done[k] && STEP_CH[k] < S.chapter;
+  const now = order.find(k => !done[k] && !OPTIONAL[k] && !(k === 'glaze' && S.chapter > 2) && STEP_CH[k] >= S.chapter);
+  const active = { clay:use.clay, wheel:use.wheel > 0, hands:use.hands > 0, sponge:use.sponge, rib:use.ribT !== null, wire:use.wire,
+    trim:use.trim, stamp:use.stamp, glaze:!!use.glaze, kiln:use.kiln, open:false };
+  order.forEach((k, i) => { if (done[k] && !doneBefore[k] && k !== 'kiln' && k !== 'open' && k !== 'wire') blip([523, 587, 659, 698, 784, 880, 988, 1047, 1175][i % 9]); doneBefore[k] = done[k]; });
   stepEls.forEach(li => {
     const k = li.dataset.s;
-    li.classList.toggle('done', !!done[k]); li.classList.toggle('now', k === now); li.classList.toggle('active', !!active[k]);
+    li.classList.toggle('done', !!done[k]); li.classList.toggle('now', k === now);
+    li.classList.toggle('active', !!active[k]); li.classList.toggle('skip', skipped(k));
   });
+  chEls.forEach(li => li.classList.toggle('cur', +li.dataset.c === S.chapter));
 }
 
 // ------------------------------------------------------------
-// 9. Draw every frame
+// 12. Draw every frame
 // ------------------------------------------------------------
 let prev = performance.now(), spin = 0;
-const glowEl = document.getElementById('glow');
+const DT_CAP = /[?&]test\b/.test(location.search) ? 0.2 : 0.05;   // ?test lets slow test machines keep real time
+const glowEl = document.getElementById('glow'), shelfListEl = document.getElementById('shelfList');
+const tmpC = new THREE.Color();
+let shelfBlend = 0;
 function frame(now) {
-  const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
-  const can = step(dt, now);
+  const rawDt = Math.min(0.25, (now - prev) / 1000), dt = Math.min(DT_CAP, rawDt); prev = now;
+  const can = step(dt, now, rawDt);
+
+  // time of day: lights and window ease toward the chapter's look
+  const C = CHAPTERS[S.chapter], k = Math.min(1, dt * 1.5);
+  scene.background.lerp(tmpC.set(C.bg), k); scene.fog.color.copy(scene.background);
+  glassMat.color.lerp(tmpC.set(C.win).multiplyScalar(C.winI), k);
+  winLight.color.lerp(tmpC.set(C.win), k); winLight.intensity = lerp(winLight.intensity, C.winI * 0.9, k);
+  key.color.lerp(tmpC.set(C.key), k); key.intensity = lerp(key.intensity, C.keyI, k);
+  hemi.color.lerp(tmpC.set(C.hemi), k);
+  wallMat.color.lerp(tmpC.set(C.bg).offsetHSL(0, 0, 0.12), k);
 
   spin += S.speed * dt * 9; wheel.rotation.y = spin;
   if (S.clay) {
     rebuildClay();
-    // drop: fall, squash, settle
     const d = S.drop, fall = Math.max(0, 1 - d / 0.55);
     clay.position.y = fall * fall * 4;
     const sq = d < 0.55 ? 1 : 1 - 0.22 * Math.sin((d - 0.55) / 0.45 * Math.PI) * (1 - (d - 0.55) / 0.45);
     clay.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
   }
-  const h = lerp(1.05, 3.3, S.pull);
-  const topR = potPoint(0.55, S.pull, S.flare)[0];
+  const h = potH(S.pull), topR = potPoint(0.55, S.pull, S.flare, S.trim)[0];
+  const fade = (mat, on, r = 8) => { mat.opacity = lerp(mat.opacity, on ? 1 : 0, dt * r); };
 
-  // hands hug the walls while pulling
-  const handOn = use.hands > 0 && can.canPull;
-  skin.opacity = lerp(skin.opacity, handOn ? 0.85 : 0, dt * 8);
+  skin.opacity = lerp(skin.opacity, use.hands > 0 && can.canPull ? 0.85 : 0, dt * 8);
   const hy = Math.max(0.55, h * 0.62), hr = lerp(potPoint(0.33, S.pull, S.flare)[0], topR, 0.5);
   handL.position.set(-(hr + 0.2), hy, 0.25); handR.position.set(hr + 0.2, hy, 0.25);
   handL.rotation.z = -0.12; handR.rotation.z = 0.12;
 
-  // rib rests against the rim
-  const ribOn = use.ribT !== null && can.canRib;
-  ribTool.material.opacity = lerp(ribTool.material.opacity, ribOn ? 1 : 0, dt * 8);
+  fade(ribTool.material, use.ribT !== null && can.canRib);
   ribTool.position.set(topR + 0.12, h * 0.72, 0.6);
 
-  // glaze stream
+  fade(spongeMesh.material, use.sponge && can.canSponge);
+  spongeMesh.position.set(Math.sin(now / 300) * 0.25, S.shaped ? 0.33 : 1.15, 0.1);
+
+  fade(wireMesh.material, use.wire && can.canCut);
+  wireMesh.position.set(0, 0.03, lerp(2.3, -2.3, S.cutP));
+
+  fade(trimMesh.material, use.trim && can.canTrim);
+  trimMesh.position.set(outerR(0.06, S.pull, S.flare, S.trim) + 0.1, 0.1, 0.5);
+
   const pourOn = use.glaze && can.canGlaze && S.cover < 1;
   if (use.glaze) streamMat.color.copy(GLAZES[use.glaze].color);
   streamMat.opacity = lerp(streamMat.opacity, pourOn ? 0.95 : 0, dt * 10);
   const sTop = h + 1.8; stream.scale.y = sTop - h; stream.position.set(topR * 0.4, (sTop + h) / 2, 0.2);
 
-  // kiln glow
-  const f = S.fire, firing = use.kiln && S.shaped && !S.fired;
-  const heat = S.fired ? 0 : Math.sin(Math.min(1, f) * Math.PI) * (firing ? 1 : 0.5);
+  // kiln glow through the night
+  const heat = S.chapter === 3 ? Math.sin(Math.min(1, S.fire) * Math.PI * 0.85 + 0.25) * (can.firing ? 1 : 0.45) : 0;
   clayMat.emissiveIntensity = heat * 0.5;
   fireLight.intensity = heat * (60 + Math.random() * 25);
   glowEl.style.opacity = (heat * (0.42 + Math.random() * 0.1)).toFixed(3);
-  scene.background.setRGB(0.09 + heat * 0.12, 0.07 + heat * 0.04, 0.06);
 
-  if (S.fired && S.speed < 0.05) spin += dt * 0.35; // finished piece turns slowly
-  controls.update();
+  // the shelf card swings the view over to the shelf
+  shelfBlend = lerp(shelfBlend, use.shelf ? 1 : 0, dt * 2.5);
+  shelfListEl.classList.toggle('on', use.shelf);
+  document.body.classList.toggle('shelfing', use.shelf);
+  if (shelfBlend > 0.002) {
+    camera.position.lerpVectors(HOME.pos, SHELF_VIEW.pos, shelfBlend);
+    controls.target.lerpVectors(HOME.target, SHELF_VIEW.target, shelfBlend);
+    camera.lookAt(controls.target);
+  } else controls.update();
+
+  if (S.revealed && S.speed < 0.05) spin += dt * 0.35;   // the finished piece turns slowly
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
@@ -1585,7 +1947,7 @@ addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
-window.__S = S;
+window.__S = S; window.__shelf = () => shelfRecs;
 </script>
 </body>
 </html>
