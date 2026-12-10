@@ -42,24 +42,16 @@ def tape(x, y, w, h, rot, seed):
             f'transform="rotate({rot} {cx} {cy})" filter="url(#paper)"/>')
 
 
-def label(mid, cx, cy, ko, en, rot=0, seed=1, tapes=True, note=''):
-    """White paper label, marker on top, handwriting below, held by two strips of tape."""
+def label(mid, cx, cy, title, how, rot=0, seed=1, tapes=False, note=''):
+    """Marker printed straight onto the tool on a white panel, with the tool name under it."""
     w = MARK + 2 * PAD
-    h = MARK + 2 * PAD + 44
+    h = MARK + 2 * PAD + 40
     x, y = cx - w / 2, cy - h / 2
-    g = [f'<g transform="rotate({rot} {cx} {cy})">',
-         f'<rect x="{x + 2}" y="{y + 3}" width="{w}" height="{h}" fill="#000" opacity=".12" rx="2"/>',
-         f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#fffdf8" rx="2"/>',
-         marker(mid, x + PAD, y + PAD),
-         f'<text x="{cx}" y="{y + MARK + 2 * PAD + 20}" class="hand" text-anchor="middle" font-size="24">{ko}</text>',
-         f'<text x="{cx}" y="{y + MARK + 2 * PAD + 36}" class="en" text-anchor="middle" font-size="10">{en} · ID {mid}</text>']
-    if note:
-        g.append(f'<text x="{x + w - 8}" y="{y + 14}" class="hand" text-anchor="end" font-size="15" fill="#8a3b2a">{note}</text>')
-    if tapes:
-        g.append(tape(x - 20, y - 10, 62, 22, -32, seed))
-        g.append(tape(x + w - 42, y - 10, 62, 22, 32, seed + 7))
-    g.append('</g>')
-    return ''.join(g)
+    return ''.join([
+        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#ffffff" rx="10"/>',
+        marker(mid, x + PAD, y + PAD),
+        f'<text x="{cx}" y="{y + MARK + PAD + 22}" class="name" text-anchor="middle" font-size="15">{title}</text>',
+        f'<text x="{cx}" y="{y + MARK + PAD + 36}" class="en" text-anchor="middle" font-size="9.5">{how} · ID {mid}</text>'])
 
 
 DEFS = '''
@@ -131,10 +123,9 @@ def wheel_base():
         b.append(f'<ellipse cx="{cx + r * math.cos(a):.1f}" cy="{cy + r * math.sin(a):.1f}" rx="{rnd.uniform(4, 15):.1f}" ry="{rnd.uniform(3, 8):.1f}" '
                  f'transform="rotate({math.degrees(a) + 90:.0f} {cx + r * math.cos(a):.1f} {cy + r * math.sin(a):.1f})" fill="#a8927a" opacity=".55"/>')
     b.append(f'<path d="M{cx - 18} {cy}h36M{cx} {cy - 18}v36" stroke="#55514c" stroke-width="2"/>')
-    b.append(f'<text x="{cx}" y="{cy - 40}" class="hand" text-anchor="middle" font-size="26" fill="#3e3a35">흙은 여기에</text>')
-    b.append(f'<text x="{cx}" y="{cy - 22}" class="en" text-anchor="middle" font-size="11" fill="#3e3a35">place clay here</text>')
-    b.append(f'<text x="{cx + 230}" y="{cy - 258}" class="hand" font-size="24" fill="#5b4a3a" transform="rotate(28 {cx + 230} {cy - 258})">물레 3번</text>')
-    b.append(label(10, cx, cy + 160, '물레판', 'Wheel base', rot=0, seed=3))
+    b.append(f'<text x="{cx}" y="{cy - 40}" class="hand" text-anchor="middle" font-size="30" fill="#3e3a35">clay goes here</text>')
+    b.append(f'<text x="{cx + 230}" y="{cy - 258}" class="hand" font-size="24" fill="#5b4a3a" transform="rotate(28 {cx + 230} {cy - 258})">wheel no. 3</text>')
+    b.append(label(10, cx, cy + 160, 'Wheel base', 'lay it flat'))
     return svg(W, H, ''.join(b), 'style="filter:drop-shadow(0 2px 3px rgba(0,0,0,.15))"')
 
 
@@ -149,7 +140,7 @@ def clay_card():
         b.append(f'<path d="M{80 + i * 3} {y} C150 {y - 10} 240 {y - 6} {300 - i * 6} {y + 6}" stroke="#8d7a64" stroke-width="1" fill="none" opacity=".55"/>')
     b.append('<ellipse cx="292" cy="250" rx="20" ry="14" fill="none" stroke="#8d7a64" stroke-width="1" opacity=".6"/>')
     b.append('<ellipse cx="292" cy="250" rx="12" ry="8" fill="none" stroke="#8d7a64" stroke-width="1" opacity=".5"/>')
-    b.append(label(11, 180, 188, '백자토 1kg', 'Clay', rot=-4, seed=11))
+    b.append(label(11, 180, 188, 'Clay', 'show it'))
     return svg(W, H, ''.join(b))
 
 
@@ -167,7 +158,7 @@ def dial_card():
         if i % 2 == 0:
             b.append(f'<text x="{tx:.1f}" y="{ty:.1f}" class="en" text-anchor="middle" font-size="13" font-weight="700" fill="#2c2a28">{i}</text>')
     b.append(f'<path d="M{c} 8 l10 18 h-20z" fill="#c0392b"/>')
-    b.append(label(12, c, c + 8, '속도', 'Wheel · turn it', rot=0, seed=21, tapes=False))
+    b.append(label(12, c, c + 8, 'Wheel', 'turn it'))
     return svg(W, H, ''.join(b))
 
 
@@ -190,7 +181,7 @@ def hands_card():
     for i in range(16):   # clay slip on the fingers
         x, y = rnd.choice([rnd.uniform(40, 190), rnd.uniform(260, 410)]), rnd.uniform(40, 200)
         b.append(f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{rnd.uniform(6, 22):.0f}" ry="{rnd.uniform(4, 10):.0f}" fill="#9a7d62" opacity=".38"/>')
-    b.append(label(13, 225, 250, '손', 'Hands · bring closer', rot=0, seed=31))
+    b.append(label(13, 225, 250, 'Hands', 'bring it closer'))
     return svg(W, H, ''.join(b))
 
 
@@ -203,7 +194,7 @@ def sponge_card():
         x, y = rnd.uniform(36, 296), rnd.uniform(30, 276)
         b.append(f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{rnd.uniform(1.5, 5):.1f}" ry="{rnd.uniform(1, 3.5):.1f}" fill="#b98a22" opacity=".55"/>')
     b.append(f'<path d="{d}" fill="none" stroke="#b88a2a" stroke-width="1.5"/>')
-    b.append(label(19, 165, 152, '스펀지', 'Sponge · press', rot=3, seed=41))
+    b.append(label(19, 165, 152, 'Sponge', 'press the floor'))
     return svg(W, H, ''.join(b))
 
 
@@ -215,7 +206,7 @@ def rib_card():
          f'<g clip-path="url(#ribclip)">{wood_lines(20, 20, 360, 270, 14, 14)}</g>',
          f'<path d="{d}" fill="none" stroke="#8a5f36" stroke-width="2"/>',
          '<path d="M48 120 C60 200 90 214 112 222" stroke="#9a7d62" stroke-width="9" fill="none" opacity=".35" stroke-linecap="round"/>']
-    b.append(label(14, 220, 150, '나무 리브', 'Rib · tilt', rot=-6, seed=51))
+    b.append(label(14, 215, 150, 'Rib', 'tilt it'))
     return svg(W, H, ''.join(b))
 
 
@@ -231,7 +222,7 @@ def wire_card():
         b.append(f'<g clip-path="none">{wood_lines(x, 118, 60, 64, x, 4, "#5c3d22")}</g>')
     b.append('<path d="M100 150 C200 110 420 190 520 150" stroke="#6f6f6f" stroke-width="2.4" fill="none"/>')
     b.append('<path d="M100 150 C200 110 420 190 520 150" stroke="#d9d9d9" stroke-width=".8" fill="none"/>')
-    b.append(label(20, 310, 152, '철사', 'Wire · cut it off', rot=2, seed=61))
+    b.append(label(20, 310, 152, 'Wire', 'cut the pot off'))
     return svg(W, H, ''.join(b))
 
 
@@ -243,7 +234,7 @@ def trim_card():
          '<rect x="128" y="132" width="26" height="38" rx="5" fill="#9b9b9b"/><rect x="466" y="132" width="26" height="38" rx="5" fill="#9b9b9b"/>',
          '<path d="M130 151 C90 150 50 112 60 92 C72 70 108 96 128 140" stroke="#4d4d4d" stroke-width="7" fill="none" stroke-linejoin="round"/>',
          '<path d="M490 151 C530 150 576 170 572 200 C566 226 520 214 492 162" stroke="#4d4d4d" stroke-width="7" fill="none" stroke-linejoin="round"/>']
-    b.append(label(21, 310, 150, '굽칼', 'Trimming tool · spin', rot=-2, seed=71))
+    b.append(label(21, 310, 150, 'Trimming tool', 'trim the foot'))
     return svg(W, H, ''.join(b))
 
 
@@ -258,11 +249,11 @@ def stamp_card():
          '<path d="M70 122 C76 108 92 108 98 122" stroke="#556a60" stroke-width="2.5" fill="none"/>',
          '<path d="M52 180 L60 270 M112 176 L106 262" stroke="#ffffff" stroke-width="1.5" opacity=".35"/>',
          '<rect x="40" y="272" width="88" height="10" fill="#a63a2b"/>']
-    b.append(label(22, 325, 166, '낙관', 'Name stamp · press', rot=0, seed=81))
+    b.append(label(22, 325, 166, 'Name stamp', 'sign the foot'))
     # small impression in the corner of the board, like a test stamp
     b.append('<g transform="translate(150 230) rotate(-6)"><rect width="70" height="70" rx="4" fill="#b8392b"/>'
-             '<text x="35" y="33" text-anchor="middle" class="seal" font-size="26" fill="#f6e9dc">혜</text>'
-             '<text x="35" y="61" text-anchor="middle" class="seal" font-size="26" fill="#f6e9dc">정</text></g>')
+             '<text x="35" y="33" text-anchor="middle" class="seal" font-size="26" fill="#f6e9dc">M</text>'
+             '<text x="35" y="61" text-anchor="middle" class="seal" font-size="26" fill="#f6e9dc">C</text></g>')
     return svg(W, H, ''.join(b))
 
 
@@ -277,7 +268,7 @@ def bucket(mid, ko, en, glaze, drip_rnd):
         L = rnd.uniform(40, 140); wd = rnd.uniform(9, 20)
         b.append(f'<path d="M{x - wd / 2:.0f} 80 L{x - wd / 3:.0f} {80 + L:.0f} C{x - wd / 3:.0f} {92 + L:.0f} {x + wd / 3:.0f} {92 + L:.0f} {x + wd / 3:.0f} {80 + L:.0f} L{x + wd / 2:.0f} 80Z" fill="{glaze}" opacity=".9"/>')
     b.append(f'<rect x="28" y="56" width="234" height="12" rx="6" fill="{glaze}" opacity=".85"/>')
-    b.append(label(mid, 145, 262, ko, en, rot=rnd.uniform(-3, 3), seed=mid * 3))
+    b.append(label(mid, 145, 262, ko, en))
     return svg(W, H, ''.join(b))
 
 
@@ -290,7 +281,7 @@ def shelf_card():
             (468, 'M0 0 h30 l-4 44 h-22z', '#efebe3')]
     for x, d, col in pots:
         b.append(f'<path d="{d}" transform="translate({x} {296 - (70 if "70" in d else 44)})" fill="{col}" stroke="#00000022"/>')
-    b.append(label(23, 260, 176, '내 선반', 'Shelf · look back', rot=0, seed=93))
+    b.append(label(23, 260, 176, 'Shelf', 'look back'))
     return svg(W, H, ''.join(b))
 
 
@@ -310,7 +301,7 @@ def kiln_card():
     b.append('<circle cx="300" cy="150" r="6" fill="#ff8a3d"/>')
     b.append('<g transform="translate(500 70)"><circle r="30" fill="#f2efe8" stroke="#333" stroke-width="3"/>'
              '<path d="M0 0 L18 -12" stroke="#c0392b" stroke-width="3"/><text y="20" text-anchor="middle" class="en" font-size="9">1250°C</text></g>')
-    b.append(label(18, 300, 330, '가마 1호', 'Kiln · cover the pot', rot=0, seed=101))
+    b.append(label(18, 300, 330, 'Kiln', 'cover the pot'))
     return svg(W, H, ''.join(b))
 
 
@@ -321,16 +312,16 @@ def page(title, sub, cards, note=''):
 
 
 PAGES = [
-    page('Wheel base', 'Lay it flat in front of the webcam. Every tool works over this wheel.', [wheel_base()], '실기실, 오전 9시'),
-    page('Morning · Throwing', 'Drop the clay, kick the wheel with the speed dial, and pull the walls up with your hands.', [clay_card(), dial_card(), hands_card()], '물레 차기'),
-    page('Morning · Finishing on the wheel', 'Press the floor with the sponge, shape the rim with the rib, then cut the pot off with the wire.', [sponge_card(), rib_card(), wire_card()], '모양 잡기'),
-    page('Afternoon · Leather hard', 'Trim the foot, then sign it with your stamp.', [trim_card(), stamp_card()], '굽 깎기'),
-    page('A week later · Glazing', 'Hold a bucket over the pot to pour.', [bucket(15, '청자유', 'Celadon glaze', '#8fbfa6', 1), bucket(16, '백자유', 'Snow white glaze', '#efebe3', 2), bucket(17, '천목유', 'Tenmoku glaze', '#4a2a1c', 3)], '시유'),
-    page('Night · Firing, and after', 'Cover the pot with the kiln. Next morning, look back at your shelf.', [kiln_card(), shelf_card()], '가마 굽기'),
+    page('Wheel base', 'Lay it flat in front of the webcam. Every tool works over this wheel.', [wheel_base()], 'the studio, 9 am'),
+    page('Morning · Throwing', 'Drop the clay, kick the wheel with the speed dial, and pull the walls up with your hands.', [clay_card(), dial_card(), hands_card()], 'on the wheel'),
+    page('Morning · Finishing on the wheel', 'Press the floor with the sponge, shape the rim with the rib, then cut the pot off with the wire.', [sponge_card(), rib_card(), wire_card()], 'shaping'),
+    page('Afternoon · Leather hard', 'Trim the foot, then sign it with your stamp.', [trim_card(), stamp_card()], 'trimming day'),
+    page('A week later · Glazing', 'Hold a bucket over the pot to pour.', [bucket(15, 'Celadon', 'pour it', '#8fbfa6', 1), bucket(16, 'Snow white', 'pour it', '#efebe3', 2), bucket(17, 'Tenmoku', 'pour it', '#4a2a1c', 3)], 'glazing'),
+    page('Night · Firing, and after', 'Cover the pot with the kiln. Next morning, look back at your shelf.', [kiln_card(), shelf_card()], 'firing night'),
 ]
 
 HTML = f'''<!doctype html><html><head><meta charset="utf-8">
-<link rel="stylesheet" href="../node_modules/@fontsource/nanum-pen-script/400.css">
+<link rel="stylesheet" href="../node_modules/@fontsource/caveat/500.css">
 <link rel="stylesheet" href="../node_modules/@fontsource/gowun-batang/700.css">
 <style>
 @page {{ size: letter; margin: 0 }}
@@ -340,10 +331,11 @@ body {{ font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: #2b2
 header {{ display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid #d8cdbd; padding-bottom: .12in }}
 h1 {{ font-size: 17pt; font-weight: 600 }}
 header p {{ font-size: 9.5pt; color: #7a6c60; margin-top: 3px }}
-.hand {{ font-family: "Nanum Pen Script", cursive; fill: #2b2420 }}
-.big {{ font-size: 24pt; color: #8a5a3a }}
+.hand {{ font-family: "Caveat", cursive; fill: #2b2420 }}
+.name {{ font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 600; fill: #2b2420 }}
+.big {{ font-size: 22pt; color: #8a5a3a; font-family: "Caveat", cursive }}
 .en {{ font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; fill: #6b5f55; letter-spacing: .3px }}
-.seal {{ font-family: "Gowun Batang", serif; font-weight: 700 }}
+.seal {{ font-family: Georgia, serif; font-weight: 700 }}
 .cards {{ flex: 1; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: .3in .25in }}
 footer {{ font-size: 8pt; color: #9b8e82; text-align: center }}
 </style></head><body>{"".join(PAGES)}</body></html>'''

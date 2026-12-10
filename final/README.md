@@ -7,7 +7,7 @@
 
 I studied ceramics for my bachelor's degree in Korea, so I spent a lot of hours at the wheel, and it's nice to bring that memory back. These days I mostly work in software, and I started to miss making things the analog way: wet clay, the slow wheel, waiting overnight for the kiln.
 
-So I made each ArUco marker a pottery tool. Each paper card is drawn like a real tool from my old studio, with its marker taped on like the labels we used to stick on our things. You show a card to the webcam and use it the way you would use the real tool, and a pot on screen responds.
+So I made each ArUco marker a pottery tool. Each paper card is drawn like a real tool from my old studio, with its marker printed right on it. You show a card to the webcam and use it the way you would use the real tool, and a pot on screen responds.
 
 The app is one day in the studio, told in five parts. The light through the studio window changes with the time of day:
 
