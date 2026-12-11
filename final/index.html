@@ -144,14 +144,13 @@ body.shelfing #title,body.shelfing #keys,body.shelfing #cam,body.shelfing #resul
 <div id="result"><div class="k">Opening the kiln</div><h2 id="resTitle"></h2><div class="verdict" id="resVerdict"></div><div class="why" id="resWhy"></div></div>
 <div id="shelfList"></div>
 
-<div id="chapter"><div><div class="time" id="chTime"></div><h2 id="chTitle"></h2><p id="chLine"></p><div class="ko" id="chKo"></div></div></div>
+<div id="chapter"><div><div class="time" id="chTime"></div><h2 id="chTitle"></h2><p id="chLine"></p></div></div>
 
 <div id="intro"><div class="box">
   <div class="eyebrow">Paper Pottery Wheel</div>
   <h1>A day in the studio</h1>
   <p>I studied ceramics for my bachelor's in Korea. These days I mostly work in software, and I started to miss making things with my hands: the wet clay, the slow wheel, the wait for the kiln.</p>
   <p>This is one day in my old studio, rebuilt with paper tools. Each card is a tool. Show it to the camera and use it the way you would use the real thing.</p>
-  <p class="ko">학교 실기실에서 보낸 하루를, 종이 도구로 다시.</p>
   <button id="begin">Walk into the studio</button>
 </div></div>
 
@@ -1186,15 +1185,15 @@ const WET = new THREE.Color('#7a422b'), LEATHER = new THREE.Color('#a0664a'), BI
 // 2. The day, chapter by chapter
 // ------------------------------------------------------------
 const CHAPTERS = [
-  { time:'9:00 AM', title:'The studio is still quiet', line:'Wedge the clay, wet your hands, and get the wheel going. Center first. Everything else comes after.', ko:'아침 아홉 시, 아직 아무도 없는 실기실',
+  { time:'9:00 AM', title:'The studio is still quiet', line:'Wedge the clay, wet your hands, and get the wheel going. Center first. Everything else comes after.',
     bg:'#2a2521', win:'#dbe6f2', winI:1.0, key:'#fff2e0', keyI:115, hemi:'#f2e7da' },
-  { time:'3:00 PM', title:'Leather hard', line:'The pot dried on the board since this morning. It can stand on its own now. Trim the foot, and sign it.', ko:'오후 세 시, 꾸덕하게 마른 그릇',
+  { time:'3:00 PM', title:'Leather hard', line:'The pot dried on the board since this morning. It can stand on its own now. Trim the foot, and sign it.',
     bg:'#2e2017', win:'#ffbf73', winI:1.2, key:'#ffc993', keyI:120, hemi:'#ffd9b0' },
-  { time:'A week later · 7:00 PM', title:'Bisque fired', line:'It came out of the first firing pale and dry. Pick a glaze and pour.', ko:'일주일 뒤, 초벌을 마치고 시유',
+  { time:'A week later · 7:00 PM', title:'Bisque fired', line:'It came out of the first firing pale and dry. Pick a glaze and pour.',
     bg:'#1c1d20', win:'#1f2c45', winI:0.6, key:'#eef3ff', keyI:105, hemi:'#dfe6f2' },
-  { time:'11:00 PM', title:'Loading the kiln', line:'Close the door and let it fire through the night. Nothing to do now but wait.', ko:'밤 열한 시, 가마에 불을 넣고',
+  { time:'11:00 PM', title:'Loading the kiln', line:'Close the door and let it fire through the night. Nothing to do now but wait.',
     bg:'#120c09', win:'#0b1020', winI:0.35, key:'#ffb37d', keyI:55, hemi:'#5a3a2a' },
-  { time:'Next morning · 8:00 AM', title:'Opening the kiln', line:'Still warm. You never really know what comes out until you open the door.', ko:'다음 날 아침, 가마 문을 여는 시간',
+  { time:'Next morning · 8:00 AM', title:'Opening the kiln', line:'Still warm. You never really know what comes out until you open the door.',
     bg:'#25272b', win:'#e3ecf6', winI:1.0, key:'#f6f8ff', keyI:115, hemi:'#e9edf3' },
 ];
 
@@ -1664,7 +1663,6 @@ function goChapter(n) {
   document.getElementById('chTime').textContent = c.time;
   document.getElementById('chTitle').textContent = c.title;
   document.getElementById('chLine').textContent = c.line;
-  document.getElementById('chKo').textContent = c.ko;
   chEl.classList.add('on');
 }
 function chapterTick(dt) {
