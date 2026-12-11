@@ -42,17 +42,18 @@ def tape(x, y, w, h, rot, seed):
             f'transform="rotate({rot} {cx} {cy})" filter="url(#paper)"/>')
 
 
-def label(mid, cx, cy, title, how, rot=0, seed=1, tapes=False, note=''):
-    """Marker printed straight onto the tool on a white panel, with the tool name under it."""
+def label(mid, cx, cy, title, how, ink='#2b2420', sub='#6b5f55', title_above=False):
+    """Marker on a white square printed on the tool. The name is printed on the tool itself."""
     w = MARK + 2 * PAD
-    h = MARK + 2 * PAD + 40
-    x, y = cx - w / 2, cy - h / 2
-    return ''.join([
-        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#ffffff" rx="10"/>',
-        marker(mid, x + PAD, y + PAD),
-        f'<text x="{cx}" y="{y + MARK + PAD + 22}" class="name" text-anchor="middle" font-size="15">{title}</text>',
-        f'<text x="{cx}" y="{y + MARK + PAD + 36}" class="en" text-anchor="middle" font-size="9.5">{how} · ID {mid}</text>'])
-
+    x, y = cx - w / 2, cy - w / 2
+    out = [f'<rect x="{x}" y="{y}" width="{w}" height="{w}" fill="#ffffff" rx="10"/>', marker(mid, x + PAD, y + PAD)]
+    if title_above:
+        out.append(f'<text x="{cx}" y="{y - 12}" class="name" text-anchor="middle" font-size="15" style="fill:{ink}">{title}</text>')
+        out.append(f'<text x="{cx}" y="{y + w + 18}" class="en" text-anchor="middle" font-size="9.5" style="fill:{sub}">{how} · ID {mid}</text>')
+    else:
+        out.append(f'<text x="{cx}" y="{y + w + 19}" class="name" text-anchor="middle" font-size="15" style="fill:{ink}">{title}</text>')
+        out.append(f'<text x="{cx}" y="{y + w + 33}" class="en" text-anchor="middle" font-size="9.5" style="fill:{sub}">{how} · ID {mid}</text>')
+    return ''.join(out)
 
 DEFS = '''
 <defs>
@@ -122,69 +123,67 @@ def wheel_base():
         a = rnd.uniform(0, 6.28); r = rnd.uniform(302, 352)
         b.append(f'<ellipse cx="{cx + r * math.cos(a):.1f}" cy="{cy + r * math.sin(a):.1f}" rx="{rnd.uniform(4, 15):.1f}" ry="{rnd.uniform(3, 8):.1f}" '
                  f'transform="rotate({math.degrees(a) + 90:.0f} {cx + r * math.cos(a):.1f} {cy + r * math.sin(a):.1f})" fill="#a8927a" opacity=".55"/>')
-    b.append(f'<path d="M{cx - 18} {cy}h36M{cx} {cy - 18}v36" stroke="#55514c" stroke-width="2"/>')
-    b.append(f'<text x="{cx}" y="{cy - 40}" class="hand" text-anchor="middle" font-size="30" fill="#3e3a35">clay goes here</text>')
-    b.append(f'<text x="{cx + 230}" y="{cy - 258}" class="hand" font-size="24" fill="#5b4a3a" transform="rotate(28 {cx + 230} {cy - 258})">wheel no. 3</text>')
-    b.append(label(10, cx, cy + 160, 'Wheel base', 'lay it flat'))
+    b.append(label(10, cx, cy - 10, 'Wheel base', 'lay it flat'))
     return svg(W, H, ''.join(b), 'style="filter:drop-shadow(0 2px 3px rgba(0,0,0,.15))"')
 
 
 def clay_card():
-    W, H = 350, 330
-    d = 'M40 210 C20 130 70 50 170 42 C270 34 345 95 338 185 C332 268 262 312 180 314 C95 316 52 280 40 210Z'
-    b = [f'<path d="{d}" fill="url(#clayG)" filter="url(#clay)"/>',
-         f'<path d="{d}" fill="none" stroke="#7c6a56" stroke-width="1.5"/>']
-    # wire-cut striations across the top of the block
-    for i in range(7):
-        y = 70 + i * 9
-        b.append(f'<path d="M{80 + i * 3} {y} C150 {y - 10} 240 {y - 6} {300 - i * 6} {y + 6}" stroke="#8d7a64" stroke-width="1" fill="none" opacity=".55"/>')
-    b.append('<ellipse cx="292" cy="250" rx="20" ry="14" fill="none" stroke="#8d7a64" stroke-width="1" opacity=".6"/>')
-    b.append('<ellipse cx="292" cy="250" rx="12" ry="8" fill="none" stroke="#8d7a64" stroke-width="1" opacity=".5"/>')
-    b.append(label(11, 180, 188, 'Clay', 'show it'))
+    W, H = 350, 340
+    cx, cy, rx, ry = 175, 170, 168, 162
+    rnd = random.Random(12)
+    pts = []
+    for k in range(36):
+        a = k / 36 * math.tau
+        f = 1 + .035 * math.sin(3 * a + 1) + .025 * math.sin(5 * a) + rnd.uniform(-.008, .008)
+        pts.append((cx + rx * f * math.cos(a), cy + ry * f * math.sin(a)))
+    d = 'M' + ' L'.join(f'{x:.1f},{y:.1f}' for x, y in pts) + 'Z'
+    b = [f'<path d="{d}" fill="url(#clayG)" filter="url(#clay)" stroke="#7c6a56" stroke-width="1.5" stroke-linejoin="round"/>']
+    for i in range(5):   # wire-cut striations near the top
+        y = 26 + i * 8
+        b.append(f'<path d="M{110 - i * 8} {y} C150 {y - 8} 210 {y - 6} {240 + i * 8} {y + 4}" stroke="#8d7a64" stroke-width="1" fill="none" opacity=".5"/>')
+    b.append(label(11, cx, cy - 20, 'Clay', 'show it'))
     return svg(W, H, ''.join(b))
-
 
 def dial_card():
-    W = H = 360
-    c = 180
+    W = H = 350
+    c = 175
     b = [f'<circle cx="{c}" cy="{c}" r="172" fill="#2c2a28"/>',
          f'<circle cx="{c}" cy="{c}" r="160" fill="url(#metalG)"/>']
-    for i in range(11):
-        a = math.radians(-225 + i * 27)
-        x1, y1 = c + 148 * math.cos(a), c + 148 * math.sin(a)
-        x2, y2 = c + 134 * math.cos(a), c + 134 * math.sin(a)
-        b.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="#2c2a28" stroke-width="3"/>')
-        tx, ty = c + 120 * math.cos(a), c + 120 * math.sin(a) + 5
-        if i % 2 == 0:
-            b.append(f'<text x="{tx:.1f}" y="{ty:.1f}" class="en" text-anchor="middle" font-size="13" font-weight="700" fill="#2c2a28">{i}</text>')
-    b.append(f'<path d="M{c} 8 l10 18 h-20z" fill="#c0392b"/>')
-    b.append(label(12, c, c + 8, 'Wheel', 'turn it'))
+    for i in range(21):   # ticks around the rim, outside the white square
+        a = math.radians(-90 + i * 360 / 21)
+        r1, r2 = (156, 140) if i % 2 == 0 else (156, 148)
+        b.append(f'<line x1="{c + r1 * math.cos(a):.1f}" y1="{c + r1 * math.sin(a):.1f}" x2="{c + r2 * math.cos(a):.1f}" y2="{c + r2 * math.sin(a):.1f}" stroke="#2c2a28" stroke-width="2.5"/>')
+    b.append(f'<path d="M{c} 6 l10 16 h-20z" fill="#c0392b"/>')
+    b.append(label(12, c, c + 4, 'Wheel', 'turn it', title_above=True))
     return svg(W, H, ''.join(b))
-
 
 def hand_path(flip):
-    # one open hand, palm toward you, fingers up: palm + four fingers + thumb
-    parts = ['<rect x="30" y="150" width="150" height="150" rx="58"/>']
-    for i, (x, h) in enumerate([(32, 150), (70, 175), (108, 168), (146, 135)]):
-        parts.append(f'<rect x="{x}" y="{300 - 150 - h + 40}" width="36" height="{h}" rx="18"/>')
-    parts.append('<rect x="160" y="170" width="38" height="120" rx="19" transform="rotate(-38 178 250)"/>')
-    parts.append('<rect x="55" y="270" width="110" height="80" rx="20"/>')
-    t = 'translate(230 0) scale(-1 1)' if flip else ''
-    return f'<g transform="{t}" fill="url(#skinG)">{"".join(parts)}</g>'
-
+    return ''
 
 def hands_card():
-    W, H = 450, 370
-    b = [f'<g transform="translate(0 10)">{hand_path(False)}</g>',
-         f'<g transform="translate(220 10)">{hand_path(True)}</g>']
-    rnd = random.Random(5)
-    for i in range(16):   # clay slip on the fingers
-        x, y = rnd.choice([rnd.uniform(40, 190), rnd.uniform(260, 410)]), rnd.uniform(40, 200)
-        b.append(f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{rnd.uniform(6, 22):.0f}" ry="{rnd.uniform(4, 10):.0f}" fill="#9a7d62" opacity=".38"/>')
-    b.append(label(13, 225, 250, 'Hands', 'bring it closer'))
+    """One open hand, palm toward you. The marker sits on the palm."""
+    W, H = 420, 600
+    skin = 'url(#skinG)'
+    crease = 'stroke="#b9805f" stroke-width="1.4" fill="none" opacity=".5"'
+    b = ['<g transform="translate(64 0)">']
+    # fingers: (x, width, top, tilt) fanned slightly from their base
+    for x, w, top, tilt in [(58, 54, 96, -7), (116, 56, 52, -2), (176, 54, 70, 3), (232, 50, 130, 9)]:
+        cx = x + w / 2
+        b.append(f'<g transform="rotate({tilt} {cx} 300)"><rect x="{x}" y="{top}" width="{w}" height="{330 - top}" rx="{w / 2}" fill="{skin}"/>')
+        for k in (0.36, 0.64):
+            yy = top + (300 - top) * k
+            b.append(f'<path d="M{x + 13} {yy:.0f} q{w / 2 - 13} 5 {w - 26} 0" {crease}/>')
+        b.append('</g>')
+    # thumb: grows from the lower left of the palm and points up and out
+    b.append(f'<g transform="rotate(-38 70 500)"><rect x="40" y="300" width="60" height="210" rx="30" fill="{skin}"/>'
+             f'<path d="M54 380 q16 6 32 0" {crease}/></g>')
+    # palm and wrist
+    b.append(f'<path d="M48 300 C48 270 66 258 98 256 C150 252 210 252 252 258 C282 262 294 280 294 306 L294 468 '
+             f'C294 516 268 540 244 548 L240 598 L104 598 L100 548 C72 538 48 512 48 468Z" fill="{skin}"/>')
+    b.append(f'<path d="M72 524 C124 540 208 542 268 514" {crease}/>')
+    b.append(label(13, 171, 384, 'Hands', 'bring it closer'))
+    b.append('</g>')
     return svg(W, H, ''.join(b))
-
-
 def sponge_card():
     W, H = 330, 300
     d = 'M24 60 C20 30 50 18 90 20 L250 16 C292 16 312 36 310 70 L306 240 C304 270 284 284 250 284 L80 288 C44 288 22 270 22 236Z'
@@ -194,21 +193,19 @@ def sponge_card():
         x, y = rnd.uniform(36, 296), rnd.uniform(30, 276)
         b.append(f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{rnd.uniform(1.5, 5):.1f}" ry="{rnd.uniform(1, 3.5):.1f}" fill="#b98a22" opacity=".55"/>')
     b.append(f'<path d="{d}" fill="none" stroke="#b88a2a" stroke-width="1.5"/>')
-    b.append(label(19, 165, 152, 'Sponge', 'press the floor'))
+    b.append(label(19, 166, 134, 'Sponge', 'press the floor'))
     return svg(W, H, ''.join(b))
 
 
 def rib_card():
-    W, H = 370, 300
-    d = 'M30 150 C30 60 110 18 200 22 C300 26 362 80 360 150 C358 222 300 280 200 280 C150 280 140 240 110 232 C70 222 30 214 30 150Z'
+    W, H = 470, 340
+    d = 'M24 170 C24 62 120 12 232 16 C356 20 450 84 446 172 C442 262 368 326 240 326 C176 326 160 280 122 270 C72 258 24 250 24 170Z'
     b = [f'<path d="{d}" fill="url(#woodG)"/>',
          f'<clipPath id="ribclip"><path d="{d}"/></clipPath>',
-         f'<g clip-path="url(#ribclip)">{wood_lines(20, 20, 360, 270, 14, 14)}</g>',
-         f'<path d="{d}" fill="none" stroke="#8a5f36" stroke-width="2"/>',
-         '<path d="M48 120 C60 200 90 214 112 222" stroke="#9a7d62" stroke-width="9" fill="none" opacity=".35" stroke-linecap="round"/>']
-    b.append(label(14, 215, 150, 'Rib', 'tilt it'))
+         f'<g clip-path="url(#ribclip)">{wood_lines(20, 16, 430, 310, 14, 16)}</g>',
+         f'<path d="{d}" fill="none" stroke="#8a5f36" stroke-width="2"/>']
+    b.append(label(14, 262, 150, 'Rib', 'tilt it'))
     return svg(W, H, ''.join(b))
-
 
 def board(w, h):
     return (f'<rect x="4" y="4" width="{w - 8}" height="{h - 8}" rx="10" fill="url(#canvasP)" stroke="#bfae8e" stroke-width="1.5"/>')
@@ -222,7 +219,7 @@ def wire_card():
         b.append(f'<g clip-path="none">{wood_lines(x, 118, 60, 64, x, 4, "#5c3d22")}</g>')
     b.append('<path d="M100 150 C200 110 420 190 520 150" stroke="#6f6f6f" stroke-width="2.4" fill="none"/>')
     b.append('<path d="M100 150 C200 110 420 190 520 150" stroke="#d9d9d9" stroke-width=".8" fill="none"/>')
-    b.append(label(20, 310, 152, 'Wire', 'cut the pot off'))
+    b.append(label(20, 310, 134, 'Wire', 'cut the pot off'))
     return svg(W, H, ''.join(b))
 
 
@@ -234,7 +231,7 @@ def trim_card():
          '<rect x="128" y="132" width="26" height="38" rx="5" fill="#9b9b9b"/><rect x="466" y="132" width="26" height="38" rx="5" fill="#9b9b9b"/>',
          '<path d="M130 151 C90 150 50 112 60 92 C72 70 108 96 128 140" stroke="#4d4d4d" stroke-width="7" fill="none" stroke-linejoin="round"/>',
          '<path d="M490 151 C530 150 576 170 572 200 C566 226 520 214 492 162" stroke="#4d4d4d" stroke-width="7" fill="none" stroke-linejoin="round"/>']
-    b.append(label(21, 310, 150, 'Trimming tool', 'trim the foot'))
+    b.append(label(21, 310, 134, 'Trimming tool', 'trim the foot'))
     return svg(W, H, ''.join(b))
 
 
@@ -249,7 +246,7 @@ def stamp_card():
          '<path d="M70 122 C76 108 92 108 98 122" stroke="#556a60" stroke-width="2.5" fill="none"/>',
          '<path d="M52 180 L60 270 M112 176 L106 262" stroke="#ffffff" stroke-width="1.5" opacity=".35"/>',
          '<rect x="40" y="272" width="88" height="10" fill="#a63a2b"/>']
-    b.append(label(22, 325, 166, 'Name stamp', 'sign the foot'))
+    b.append(label(22, 330, 146, 'Name stamp', 'sign the foot'))
     # small impression in the corner of the board, like a test stamp
     b.append('<g transform="translate(150 230) rotate(-6)"><rect width="70" height="70" rx="4" fill="#b8392b"/>'
              '<text x="35" y="33" text-anchor="middle" class="seal" font-size="26" fill="#f6e9dc">M</text>'
@@ -257,20 +254,18 @@ def stamp_card():
     return svg(W, H, ''.join(b))
 
 
-def bucket(mid, ko, en, glaze, drip_rnd):
-    W, H = 290, 390
-    b = ['<path d="M40 70 L250 70 L232 370 C230 380 220 384 210 384 L80 384 C70 384 60 380 58 370Z" fill="url(#bucketG)" stroke="#a9a59d" stroke-width="1.5"/>',
-         '<rect x="28" y="56" width="234" height="26" rx="8" fill="#f2f0ec" stroke="#a9a59d" stroke-width="1.5"/>',
-         '<path d="M40 70 C40 0 250 0 250 70" stroke="#8b8780" stroke-width="5" fill="none"/>']
+def bucket(mid, title, how, glaze, drip_rnd, ink='#2b2420'):
+    W, H = 300, 400
+    b = ['<path d="M28 72 L272 72 L258 380 C257 390 248 394 238 394 L62 394 C52 394 43 390 42 380Z" fill="url(#bucketG)" stroke="#a9a59d" stroke-width="1.5"/>',
+         '<rect x="16" y="58" width="268" height="26" rx="8" fill="#f2f0ec" stroke="#a9a59d" stroke-width="1.5"/>',
+         '<path d="M30 72 C30 -2 270 -2 270 72" stroke="#8b8780" stroke-width="5" fill="none"/>']
     rnd = random.Random(drip_rnd)
-    xs = sorted(rnd.uniform(48, 240) for _ in range(5))
-    for x in xs:   # glaze dripped down from the rim
-        L = rnd.uniform(40, 140); wd = rnd.uniform(9, 20)
-        b.append(f'<path d="M{x - wd / 2:.0f} 80 L{x - wd / 3:.0f} {80 + L:.0f} C{x - wd / 3:.0f} {92 + L:.0f} {x + wd / 3:.0f} {92 + L:.0f} {x + wd / 3:.0f} {80 + L:.0f} L{x + wd / 2:.0f} 80Z" fill="{glaze}" opacity=".9"/>')
-    b.append(f'<rect x="28" y="56" width="234" height="12" rx="6" fill="{glaze}" opacity=".85"/>')
-    b.append(label(mid, 145, 262, ko, en))
+    for x in sorted(rnd.uniform(40, 262) for _ in range(5)):   # glaze dripped down from the rim, above the square
+        L = rnd.uniform(14, 34); wd = rnd.uniform(9, 18)
+        b.append(f'<path d="M{x - wd / 2:.0f} 82 L{x - wd / 3:.0f} {82 + L:.0f} C{x - wd / 3:.0f} {92 + L:.0f} {x + wd / 3:.0f} {92 + L:.0f} {x + wd / 3:.0f} {82 + L:.0f} L{x + wd / 2:.0f} 82Z" fill="{glaze}" opacity=".9"/>')
+    b.append(f'<rect x="16" y="58" width="268" height="12" rx="6" fill="{glaze}" opacity=".85"/>')
+    b.append(label(mid, 150, 228, title, how, ink=ink))
     return svg(W, H, ''.join(b))
-
 
 def shelf_card():
     W, H = 520, 340
@@ -281,7 +276,7 @@ def shelf_card():
             (468, 'M0 0 h30 l-4 44 h-22z', '#efebe3')]
     for x, d, col in pots:
         b.append(f'<path d="{d}" transform="translate({x} {296 - (70 if "70" in d else 44)})" fill="{col}" stroke="#00000022"/>')
-    b.append(label(23, 260, 176, 'Shelf', 'look back'))
+    b.append(label(23, 260, 152, 'Shelf', 'look back'))
     return svg(W, H, ''.join(b))
 
 
@@ -301,23 +296,24 @@ def kiln_card():
     b.append('<circle cx="300" cy="150" r="6" fill="#ff8a3d"/>')
     b.append('<g transform="translate(500 70)"><circle r="30" fill="#f2efe8" stroke="#333" stroke-width="3"/>'
              '<path d="M0 0 L18 -12" stroke="#c0392b" stroke-width="3"/><text y="20" text-anchor="middle" class="en" font-size="9">1250°C</text></g>')
-    b.append(label(18, 300, 330, 'Kiln', 'cover the pot'))
+    b.append(label(18, 300, 300, 'Kiln', 'cover the pot', ink='#f4efe8', sub='#d6d2cc'))
     return svg(W, H, ''.join(b))
 
 
 def page(title, sub, cards, note=''):
-    return (f'<section class="page"><header><div><h1>{title}</h1><p>{sub}</p></div><div class="hand big">{note}</div></header>'
+    return (f'<section class="page"><header><div><h1>{title}</h1><p>{sub}</p></div></header>'
             f'<div class="cards">{"".join(cards)}</div>'
             '<footer>Print at 100% (actual size). Cut around each tool. Keep the white label and the black square flat and uncovered.</footer></section>')
 
 
 PAGES = [
     page('Wheel base', 'Lay it flat in front of the webcam. Every tool works over this wheel.', [wheel_base()], 'the studio, 9 am'),
-    page('Morning · Throwing', 'Drop the clay, kick the wheel with the speed dial, and pull the walls up with your hands.', [clay_card(), dial_card(), hands_card()], 'on the wheel'),
-    page('Morning · Finishing on the wheel', 'Press the floor with the sponge, shape the rim with the rib, then cut the pot off with the wire.', [sponge_card(), rib_card(), wire_card()], 'shaping'),
-    page('Afternoon · Leather hard', 'Trim the foot, then sign it with your stamp.', [trim_card(), stamp_card()], 'trimming day'),
+    page('Morning · Throwing', 'Drop the clay, kick the wheel with the speed dial, and shape the rim with the rib.', [clay_card(), dial_card(), rib_card()], 'on the wheel'),
+    page('Morning · Throwing', 'Pull the walls up with your hands, and press the floor down with the sponge.', [hands_card(), sponge_card()], 'wet hands'),
+    page('Morning into afternoon', 'Cut the pot off the wheel with the wire. Once it is leather hard, trim the foot.', [wire_card(), trim_card()], 'trimming day'),
+    page('Afternoon · and the morning after', 'Sign the foot with your stamp. After the kiln opens, look back at your shelf.', [stamp_card(), shelf_card()], 'my things'),
     page('A week later · Glazing', 'Hold a bucket over the pot to pour.', [bucket(15, 'Celadon', 'pour it', '#8fbfa6', 1), bucket(16, 'Snow white', 'pour it', '#efebe3', 2), bucket(17, 'Tenmoku', 'pour it', '#4a2a1c', 3)], 'glazing'),
-    page('Night · Firing, and after', 'Cover the pot with the kiln. Next morning, look back at your shelf.', [kiln_card(), shelf_card()], 'firing night'),
+    page('Night · Firing', 'Cover the pot with the kiln and keep it there until the firing is done.', [kiln_card()], 'firing night'),
 ]
 
 HTML = f'''<!doctype html><html><head><meta charset="utf-8">

@@ -1,7 +1,7 @@
 # Final · Paper Pottery Wheel: A day in the studio
 
 **Live:** https://hyeeee.github.io/histories-of-interaction-design/final/
-**Tool cards:** [pottery-tool-cards.pdf](pottery-tool-cards.pdf) (6 pages, print at 100%)
+**Tool cards:** [pottery-tool-cards.pdf](pottery-tool-cards.pdf) (7 pages, print at 100%)
 
 ## The idea
 
