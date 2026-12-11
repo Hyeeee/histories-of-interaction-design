@@ -100,7 +100,7 @@ body.shelfing #title,body.shelfing #keys,body.shelfing #cam,body.shelfing #resul
     <li data-s="rib" class="opt"><span class="dot"></span>Rib<small>tilt</small></li>
     <li data-s="wire"><span class="dot"></span>Wire<small>cut off</small></li>
     <li class="ch" data-c="1">3:00 PM · Leather hard</li>
-    <li data-s="trim" class="opt"><span class="dot"></span>Trimming tool<small>spin</small></li>
+    <li data-s="trim" class="opt"><span class="dot"></span>Trimming tool<small>flip, trim</small></li>
     <li data-s="stamp" class="opt"><span class="dot"></span>Name stamp<small>press</small></li>
     <li class="ch" data-c="2">A week later · Glazing</li>
     <li data-s="glaze"><span class="dot"></span>Glaze<small>pour</small></li>
@@ -1187,7 +1187,7 @@ const WET = new THREE.Color('#7a422b'), LEATHER = new THREE.Color('#a0664a'), BI
 const CHAPTERS = [
   { time:'9:00 AM', title:'The studio is still quiet', line:'Wedge the clay, wet your hands, and get the wheel going. Center first. Everything else comes after.',
     bg:'#2a2521', win:'#dbe6f2', winI:1.0, key:'#fff2e0', keyI:115, hemi:'#f2e7da' },
-  { time:'3:00 PM', title:'Leather hard', line:'The pot dried on the board since this morning. It can stand on its own now. Trim the foot, and sign it.',
+  { time:'3:00 PM', title:'Leather hard', line:'The pot dried on the board since this morning. Turn it upside down on the wheel, trim the foot, and sign the bottom.',
     bg:'#2e2017', win:'#ffbf73', winI:1.2, key:'#ffc993', keyI:120, hemi:'#ffd9b0' },
   { time:'A week later · 7:00 PM', title:'Bisque fired', line:'It came out of the first firing pale and dry. Pick a glaze and pour.',
     bg:'#1c1d20', win:'#1f2c45', winI:0.6, key:'#eef3ff', keyI:105, hemi:'#dfe6f2' },
@@ -1204,7 +1204,7 @@ const S = {};
 function freshState() {
   return {
     chapter:0, clay:false, drop:0, speed:0, center:0, pull:0, flare:0, flareT:0, shaped:false,
-    sponge:0, cut:false, cutP:0, trim:0, stamp:0,
+    sponge:0, cut:false, cutP:0, trim:0, stamp:0, flip:0,
     glaze:null, cover:0, from:WET.clone(),
     fire:0, fired:false, wasFiring:false, interrupts:0,
     revealT:-1, revealed:false, result:null, seed:Math.random(),
@@ -1386,7 +1386,10 @@ function potPoint(u, p, f, trim = 0) {
   const belly = 0.26 * (f < 0 ? 1 + (-f) * 0.9 : 1 - f * 0.7);
   const foot = t => trim * 0.17 * (1 - smooth(0.05, 0.13, t));      // trimming cuts in a foot ring
   const r = t => rb * (1 - t) + rTop * t + rb * belly * Math.sin(Math.PI * Math.min(1, t * 1.05)) * p - foot(t);
-  if (u < 0.1) return [lerp(0.001, rb - trim * 0.17, u / 0.1), 0];
+  if (u < 0.1) {
+    const rEdge = rb - trim * 0.17, rr = lerp(0.001, rEdge, u / 0.1);
+    return [rr, trim * 0.09 * (1 - smooth(rEdge - 0.2, rEdge - 0.12, rr))];   // recess inside the foot ring
+  }
   if (u < 0.55) { const t = (u - 0.1) / 0.45; return [r(t), h * t]; }
   if (u < 0.6) { const a = (u - 0.55) / 0.05 * Math.PI; return [r(1) - w / 2 + Math.cos(a) * w / 2, h + Math.sin(a) * 0.05]; }
   if (u < 0.92) { const t = 1 - (u - 0.6) / 0.32; return [Math.max(0.03, r(t) + foot(t) - w), Math.max(floor, h * t)]; }
@@ -1450,8 +1453,7 @@ stampMesh.visible = false; marks.add(stampMesh);
 function placeStamp() {
   stampMesh.visible = S.stamp >= 1;
   if (!stampMesh.visible) return;
-  const y = 0.34, r = outerR(y, S.pull, S.flare, S.trim);
-  stampMesh.position.set(0, y, r - 0.005); stampMesh.rotation.set(0, 0, 0);
+  stampMesh.position.set(0.12, S.trim * 0.09 - 0.012, 0.05); stampMesh.rotation.set(Math.PI / 2, 0, 0.3);   // on the bottom, inside the foot
 }
 
 // cracks: a dark zigzag that starts at the foot and climbs the wall
@@ -1722,7 +1724,7 @@ function chapterTick(dt) {
   if (pendingChapter >= 0 && transT > 0.9) {      // switch while the card covers the screen
     S.chapter = pendingChapter; pendingChapter = -1;
     S.speed = 0; lastKey = ''; paintGlaze();
-    if (S.chapter === 3) { kilnSlot.add(clay); clay.position.set(0, 0, 0); clay.scale.setScalar(0.6); kilnSlot.rotation.y = 0; }
+    if (S.chapter === 3) { kilnSlot.add(clay); clay.position.set(0, 0, 0); clay.rotation.set(0, 0, 0); clay.scale.setScalar(0.6); kilnSlot.rotation.y = 0; }
     if (S.chapter === 4) { S.revealT = 0; }
   }
   if (transT > 3.4) { chEl.classList.remove('on'); transT = 99; }
@@ -1736,7 +1738,7 @@ document.getElementById('begin').addEventListener('click', () => {
 });
 function newDay() {
   Object.assign(S, freshState());
-  wheel.add(clay); clay.visible = false; lastKey = ''; clayMat.roughness = 0.85; clayMat.clearcoat = 0;
+  wheel.add(clay); clay.rotation.set(0, 0, 0); clay.visible = false; lastKey = ''; clayMat.roughness = 0.85; clayMat.clearcoat = 0;
   setCracks(0); stampMesh.visible = false;
   document.getElementById('result').classList.remove('on');
   goChapter(0);
@@ -1786,9 +1788,9 @@ function step(dt, now, rawDt) {
   }
 
   // leather hard (afternoon)
-  const canTrim = free && ch === 1 && S.speed > 0.1;
+  const canTrim = free && ch === 1 && S.flip >= 1 && S.speed > 0.1;
   if (use.trim && canTrim) S.trim = Math.min(1, S.trim + dt / 3);
-  const canStamp = free && ch === 1;
+  const canStamp = free && ch === 1 && S.flip >= 1;
   if (use.stamp && canStamp && S.stamp < 1) { S.stamp = Math.min(1, S.stamp + dt / 1.0); if (S.stamp >= 1) { thud(); placeStamp(); } }
 
   // glaze: reaching for a bottle after the pot is cut means a week has passed (bisque)
@@ -1882,7 +1884,7 @@ function sayHint(ch, can) {
     if (use.trim && !can.canTrim) return say('Spin the wheel to trim the foot');
     if (use.trim) return say(S.trim < 1 ? 'Trimming the foot ring...' : 'The foot is trimmed');
     if (use.stamp) return say(S.stamp < 1 ? 'Pressing your stamp...' : 'Signed');
-    return say('Trim the foot and press your stamp, or reach for a glaze');
+    return say(S.flip < 1 ? 'Turning the pot upside down on the wheel...' : 'Spin the wheel and trim the foot, press your stamp on the bottom, or reach for a glaze');
   }
   if (ch === 2) {
     if (use.glaze && S.cover < 1) return say('Pouring ' + GLAZES[use.glaze].name);
@@ -1946,6 +1948,11 @@ function frame(now) {
     clay.position.y = fall * fall * 4;
     const sq = d < 0.55 ? 1 : 1 - 0.22 * Math.sin((d - 0.55) / 0.45 * Math.PI) * (1 - (d - 0.55) / 0.45);
     clay.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
+    if (S.chapter === 1 && !busy()) S.flip = Math.min(1, S.flip + dt * 0.9);
+    if (S.chapter !== 1) S.flip = Math.max(0, S.flip - dt * 2);
+    const fe = smooth(0, 1, S.flip), hh = potH(S.pull) + 0.05;
+    clay.rotation.x = Math.PI * fe;
+    clay.position.y += hh * fe + Math.sin(Math.PI * fe) * 1.2;   // lift, turn over, set it down on its rim
   }
   const h = potH(S.pull), topR = potPoint(0.55, S.pull, S.flare, S.trim)[0];
   const fade = (mat, on, r = 8) => { mat.opacity = lerp(mat.opacity, on ? 1 : 0, dt * r); };
@@ -1965,7 +1972,7 @@ function frame(now) {
   wireMesh.position.set(0, 0.03, lerp(2.3, -2.3, S.cutP));
 
   fade(trimMesh.material, use.trim && can.canTrim);
-  trimMesh.position.set(outerR(0.06, S.pull, S.flare, S.trim) + 0.1, 0.1, 0.5);
+  trimMesh.position.set(outerR(0.06, S.pull, S.flare, S.trim) * 0.8, potH(S.pull) + 0.12, 0.3);
 
   const pourOn = use.glaze && can.canGlaze && S.cover < 1;
   if (use.glaze) streamMat.color.copy(GLAZES[use.glaze].color);

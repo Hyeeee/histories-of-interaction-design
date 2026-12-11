@@ -246,7 +246,7 @@ def stamp_card():
          '<path d="M70 122 C76 108 92 108 98 122" stroke="#556a60" stroke-width="2.5" fill="none"/>',
          '<path d="M52 180 L60 270 M112 176 L106 262" stroke="#ffffff" stroke-width="1.5" opacity=".35"/>',
          '<rect x="40" y="272" width="88" height="10" fill="#a63a2b"/>']
-    b.append(label(22, 330, 146, 'Name stamp', 'sign the foot'))
+    b.append(label(22, 330, 146, 'Name stamp', 'sign the bottom'))
     # small impression in the corner of the board, like a test stamp
     b.append('<g transform="translate(150 230) rotate(-6)"><rect width="70" height="70" rx="4" fill="#b8392b"/>'
              '<text x="35" y="33" text-anchor="middle" class="seal" font-size="26" fill="#f6e9dc">M</text>'
@@ -310,8 +310,8 @@ PAGES = [
     page('Wheel base', 'Lay it flat in front of the webcam. Every tool works over this wheel.', [wheel_base()], 'the studio, 9 am'),
     page('Morning · Throwing', 'Drop the clay, kick the wheel with the speed dial, and shape the rim with the rib.', [clay_card(), dial_card(), rib_card()], 'on the wheel'),
     page('Morning · Throwing', 'Pull the walls up with your hands, and press the floor down with the sponge.', [hands_card(), sponge_card()], 'wet hands'),
-    page('Morning into afternoon', 'Cut the pot off the wheel with the wire. Once it is leather hard, trim the foot.', [wire_card(), trim_card()], 'trimming day'),
-    page('Afternoon · and the morning after', 'Sign the foot with your stamp. After the kiln opens, look back at your shelf.', [stamp_card(), shelf_card()], 'my things'),
+    page('Morning into afternoon', 'Cut the pot off the wheel with the wire. Once it is leather hard, it goes upside down on the wheel to trim the foot.', [wire_card(), trim_card()], 'trimming day'),
+    page('Afternoon · and the morning after', 'Stamp your name on the bottom while it is upside down. After the kiln opens, look back at your shelf.', [stamp_card(), shelf_card()], 'my things'),
     page('A week later · Glazing', 'Hold a bucket over the pot to pour.', [bucket(15, 'Celadon', 'pour it', '#8fbfa6', 1), bucket(16, 'Snow white', 'pour it', '#efebe3', 2), bucket(17, 'Tenmoku', 'pour it', '#4a2a1c', 3)], 'glazing'),
     page('Night · Firing', 'Hold up the kiln to carry the pot in and close the door. Keep it up until the firing is done.', [kiln_card()], 'firing night'),
 ]
