@@ -7,7 +7,7 @@ Units inside each SVG are 1/100 inch.
 import math, random, sys
 
 MARK = 150          # marker side, 1/100 in (1.5 in)
-PAD = 22            # white quiet zone around the marker
+PAD = 30            # white quiet zone around the marker
 
 WORDS = {(0, 0): [1, 0, 0, 0, 0], (0, 1): [1, 0, 1, 1, 1], (1, 0): [0, 1, 0, 0, 1], (1, 1): [0, 1, 1, 1, 0]}
 
