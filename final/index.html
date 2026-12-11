@@ -105,7 +105,7 @@ body.shelfing #title,body.shelfing #keys,body.shelfing #cam,body.shelfing #resul
     <li class="ch" data-c="2">A week later · Glazing</li>
     <li data-s="glaze"><span class="dot"></span>Glaze<small>pour</small></li>
     <li class="ch" data-c="3">11:00 PM · Firing</li>
-    <li data-s="kiln"><span class="dot"></span>Kiln<small>cover</small></li>
+    <li data-s="kiln"><span class="dot"></span>Kiln<small>load and fire</small></li>
     <li class="ch" data-c="4">Next morning</li>
     <li data-s="open"><span class="dot"></span>Open the kiln<small>wait</small></li>
   </ol>
@@ -1191,7 +1191,7 @@ const CHAPTERS = [
     bg:'#2e2017', win:'#ffbf73', winI:1.2, key:'#ffc993', keyI:120, hemi:'#ffd9b0' },
   { time:'A week later · 7:00 PM', title:'Bisque fired', line:'It came out of the first firing pale and dry. Pick a glaze and pour.',
     bg:'#1c1d20', win:'#1f2c45', winI:0.6, key:'#eef3ff', keyI:105, hemi:'#dfe6f2' },
-  { time:'11:00 PM', title:'Loading the kiln', line:'Close the door and let it fire through the night. Nothing to do now but wait.',
+  { time:'11:00 PM', title:'Loading the kiln', line:'Carry the pot to the kiln, set it on the shelf and close the door. It fires through the night.',
     bg:'#120c09', win:'#0b1020', winI:0.35, key:'#ffb37d', keyI:55, hemi:'#5a3a2a' },
   { time:'Next morning · 8:00 AM', title:'Opening the kiln', line:'Still warm. You never really know what comes out until you open the door.',
     bg:'#25272b', win:'#e3ecf6', winI:1.0, key:'#f6f8ff', keyI:115, hemi:'#e9edf3' },
@@ -1249,7 +1249,58 @@ key.position.set(4, 10, 5); key.castShadow = true; key.shadow.mapSize.set(1024, 
 scene.add(key);
 const rim = new THREE.DirectionalLight('#9fb4ff', 0.6); rim.position.set(-6, 4, -6); scene.add(rim);
 const winLight = new THREE.DirectionalLight(CHAPTERS[0].win, 0.8); winLight.position.set(-7, 6, -8); scene.add(winLight);
-const fireLight = new THREE.PointLight('#ff6a24', 0, 14, 1.5); fireLight.position.set(0, 2.2, 1.6); scene.add(fireLight);
+const fireLight = new THREE.PointLight('#ff6a24', 0, 14, 1.5); scene.add(fireLight);
+
+// the kiln: a brick box with a shelf inside and a door hinged on the left
+const kiln = new THREE.Group(); kiln.position.set(-7.4, -0.9, -2.6); kiln.rotation.y = 0.45; scene.add(kiln);
+const brick = new THREE.MeshStandardMaterial({ map:(() => {   // brick courses drawn into a small texture
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = '#7d3b2b'; g.fillRect(0, 0, 256, 256);
+  for (let r = 0; r < 8; r++) for (let k = -1; k < 4; k++) {
+    const x = k * 72 + (r % 2 ? 36 : 0) + 3, y = r * 32 + 3;
+    g.fillStyle = `hsl(${12 + Math.random() * 6}, ${42 + Math.random() * 10}%, ${40 + Math.random() * 8}%)`; g.fillRect(x, y, 66, 26);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1.6, 1.8); return t;
+})(), roughness:0.95 });
+const inner = new THREE.MeshStandardMaterial({ color:'#d8c7ae', roughness:1 });
+const KW = 3.8, KH = 4.4, KD = 3.4, T = 0.35;
+[[0, KH / 2, -KD / 2 + T / 2, KW, KH, T], [-KW / 2 + T / 2, KH / 2, 0, T, KH, KD], [KW / 2 - T / 2, KH / 2, 0, T, KH, KD],
+ [0, KH - T / 2, 0, KW, T, KD], [0, T / 2, 0, KW, T, KD]].forEach(([x, y, z, w, h, d]) => {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), brick); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; kiln.add(m);
+});
+// light firebrick lining inside the chamber
+const IW = KW - 2 * T - 0.004, IH = KH - 2 * T - 0.004, IDP = KD - T - 0.004;
+[[0, KH / 2, -KD / 2 + T + 0.002, 0, 0, IW, IH], [-KW / 2 + T + 0.002, KH / 2, T / 2, 0, Math.PI / 2, IDP, IH], [KW / 2 - T - 0.002, KH / 2, T / 2, 0, -Math.PI / 2, IDP, IH],
+ [0, KH - T - 0.002, T / 2, Math.PI / 2, 0, IW, IDP], [0, T + 0.002, T / 2, -Math.PI / 2, 0, IW, IDP]].forEach(([x, y, z, rx, ry, w, h]) => {
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), inner); p.position.set(x, y, z); p.rotation.set(rx, ry, 0); p.receiveShadow = true; kiln.add(p);
+});
+const kilnShelf = new THREE.Mesh(new THREE.BoxGeometry(KW - 2 * T - 0.1, 0.12, KD - T - 0.2), new THREE.MeshStandardMaterial({ color:'#cdbfa8', roughness:1 }));
+kilnShelf.position.set(0, 1.0, 0.1); kiln.add(kilnShelf);
+[[-1.2, -1.1], [1.2, -1.1], [-1.2, 1.2], [1.2, 1.2]].forEach(([x, z]) => {
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.62, 10), inner); post.position.set(x, 0.66, z); kiln.add(post);
+});
+const kilnSlot = new THREE.Group(); kilnSlot.position.set(0, 1.07, 0.15); kiln.add(kilnSlot);
+const kilnLight = new THREE.PointLight('#ffd7a8', 0, 6, 1.4); kilnLight.position.set(0, 3.0, 0.6); kiln.add(kilnLight);
+const doorPivot = new THREE.Group(); doorPivot.position.set(-KW / 2, 0, KD / 2 + 0.14); kiln.add(doorPivot);
+const door = new THREE.Mesh(new THREE.BoxGeometry(KW, KH, 0.26), new THREE.MeshStandardMaterial({ color:'#5d6266', metalness:0.6, roughness:0.45 }));
+door.position.set(KW / 2, KH / 2, 0); door.castShadow = true; doorPivot.add(door);
+const seamMat = new THREE.MeshBasicMaterial({ color:'#ff7a2a', transparent:true, opacity:0 });
+[[KW / 2, KH - 0.02, KW, 0.06], [KW / 2, 0.02, KW, 0.06], [KW - 0.02, KH / 2, 0.06, KH]].forEach(([x, y, w, h]) => {
+  const seam = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.28), seamMat); seam.position.set(x, y, -0.02); doorPivot.add(seam);
+});
+const peep = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.3, 16), new THREE.MeshBasicMaterial({ color:'#2a1a12' }));
+peep.rotation.x = Math.PI / 2; peep.position.set(KW / 2, KH * 0.7, 0.03); doorPivot.add(peep);
+[KH * 0.35, KH * 0.75].forEach(y => {
+  const handle = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.6, 0.2), new THREE.MeshStandardMaterial({ color:'#2f3133', metalness:0.5, roughness:0.5 }));
+  handle.position.set(KW - 0.3, y, 0.2); doorPivot.add(handle);
+});
+const DOOR_OPEN = -1.9;
+doorPivot.rotation.y = DOOR_OPEN;
+// look straight into the kiln's door from a few steps back
+const KILN_VIEW = (() => {
+  const c = new THREE.Vector3(-7.4, 1.0, -2.6), f = new THREE.Vector3(Math.sin(0.45), 0, Math.cos(0.45));
+  return { pos:c.clone().addScaledVector(f, 12.5).add(new THREE.Vector3(0, 3.2, 0)), target:c.clone().add(new THREE.Vector3(0, 0.6, 0)) };
+})();
 
 // floor and back wall
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color:'#3a2c22', roughness:0.95 }));
@@ -1671,6 +1722,7 @@ function chapterTick(dt) {
   if (pendingChapter >= 0 && transT > 0.9) {      // switch while the card covers the screen
     S.chapter = pendingChapter; pendingChapter = -1;
     S.speed = 0; lastKey = ''; paintGlaze();
+    if (S.chapter === 3) { kilnSlot.add(clay); clay.position.set(0, 0, 0); clay.scale.setScalar(0.6); kilnSlot.rotation.y = 0; }
     if (S.chapter === 4) { S.revealT = 0; }
   }
   if (transT > 3.4) { chEl.classList.remove('on'); transT = 99; }
@@ -1684,7 +1736,7 @@ document.getElementById('begin').addEventListener('click', () => {
 });
 function newDay() {
   Object.assign(S, freshState());
-  clay.visible = false; lastKey = ''; clayMat.roughness = 0.85; clayMat.clearcoat = 0;
+  wheel.add(clay); clay.visible = false; lastKey = ''; clayMat.roughness = 0.85; clayMat.clearcoat = 0;
   setCracks(0); stampMesh.visible = false;
   document.getElementById('result').classList.remove('on');
   goChapter(0);
@@ -1794,7 +1846,7 @@ function reveal() {
   paintGlaze();
   clayMat.roughness = S.glaze ? 0.16 : 0.7; clayMat.clearcoat = S.glaze ? 1 : 0;
   setCracks(S.result.n);
-  if (crackGroup) spin = crackGroup.userData.a0 - Math.PI / 2 - 0.4;   // turn the crack toward the viewer, it drifts past slowly
+  if (crackGroup) kilnSlot.rotation.y = crackGroup.userData.a0 - Math.PI / 2 - 0.3;   // turn the crack toward the open door
   S.result.cracked ? crackSound() : chime();
   const name = (S.glaze ? GLAZES[S.glaze].name : 'Unglazed') + ' ' + shapeName(S.flare);
   document.getElementById('resTitle').textContent = name.charAt(0).toUpperCase() + name.slice(1);
@@ -1835,11 +1887,11 @@ function sayHint(ch, can) {
   if (ch === 2) {
     if (use.glaze && S.cover < 1) return say('Pouring ' + GLAZES[use.glaze].name);
     if (!S.glaze) return say('Tip a glaze bottle over the pot');
-    return say(S.cover < 0.6 ? 'Keep pouring, or cover the pot with the kiln card' : 'Cover the pot with the kiln card to fire it');
+    return say(S.cover < 0.6 ? 'Keep pouring, or hold up the kiln card to load the kiln' : 'Hold up the kiln card to carry the pot to the kiln');
   }
   if (ch === 3) {
     if (can.firing) return say('Firing... ' + Math.round(S.fire * 100) + '%');
-    return say(S.fire > 0 ? 'Opening the kiln mid-firing is risky. Cover it again (' + Math.round(S.fire * 100) + '%)' : 'Keep the kiln card over the pot');
+    return say(S.fire > 0 ? 'The door is open in the middle of the firing. Hold up the kiln card to close it (' + Math.round(S.fire * 100) + '%)' : 'Hold up the kiln card to close the door and start the firing');
   }
   if (ch === 4) return say(!S.revealed ? 'The kiln is still warm...' : use.clay ? 'Starting a new day...' : 'Hold up the shelf card to see all your pieces, or the clay card to start a new day');
 }
@@ -1872,7 +1924,8 @@ let prev = performance.now(), spin = 0;
 const DT_CAP = /[?&]test\b/.test(location.search) ? 0.2 : 0.05;   // ?test lets slow test machines keep real time
 const glowEl = document.getElementById('glow'), shelfListEl = document.getElementById('shelfList');
 const tmpC = new THREE.Color();
-let shelfBlend = 0;
+let viewName = 'home', viewT = 1, viewFrom = null;
+const VIEWS = { home:HOME, shelf:SHELF_VIEW, kiln:KILN_VIEW };
 function frame(now) {
   const rawDt = Math.min(0.25, (now - prev) / 1000), dt = Math.min(DT_CAP, rawDt); prev = now;
   const can = step(dt, now, rawDt);
@@ -1887,8 +1940,8 @@ function frame(now) {
   wallMat.color.lerp(tmpC.set(C.bg).offsetHSL(0, 0, 0.12), k);
 
   spin += S.speed * dt * 9; wheel.rotation.y = spin;
-  if (S.clay) {
-    rebuildClay();
+  if (S.clay) rebuildClay();
+  if (S.clay && S.chapter < 3) {
     const d = S.drop, fall = Math.max(0, 1 - d / 0.55);
     clay.position.y = fall * fall * 4;
     const sq = d < 0.55 ? 1 : 1 - 0.22 * Math.sin((d - 0.55) / 0.45 * Math.PI) * (1 - (d - 0.55) / 0.45);
@@ -1920,18 +1973,30 @@ function frame(now) {
   const sTop = h + 1.8; stream.scale.y = sTop - h; stream.position.set(topR * 0.4, (sTop + h) / 2, 0.2);
 
   // kiln glow through the night
-  const heat = S.chapter === 3 ? Math.sin(Math.min(1, S.fire) * Math.PI * 0.85 + 0.25) * (can.firing ? 1 : 0.45) : 0;
-  clayMat.emissiveIntensity = heat * 0.5;
-  fireLight.intensity = heat * (60 + Math.random() * 25);
-  glowEl.style.opacity = (heat * (0.42 + Math.random() * 0.1)).toFixed(3);
+  const heat = S.chapter === 3 && S.fire > 0 ? Math.sin(Math.min(1, S.fire) * Math.PI * 0.85 + 0.25) * (can.firing ? 1 : 0.6) : 0;
+  clayMat.emissiveIntensity = heat * 0.6;
+  const closed = (S.chapter === 3 && can.firing) || (S.chapter === 4 && S.revealT < 0.3);
+  doorPivot.rotation.y = lerp(doorPivot.rotation.y, closed ? 0 : DOOR_OPEN, dt * (closed ? 2.2 : 1.2));
+  seamMat.opacity = closed ? heat : 0;
+  peep.material.color.set(closed && heat > 0.05 ? '#ffb35c' : '#2a1a12');
+  door.getWorldPosition(fireLight.position); fireLight.position.y += 0.4; fireLight.position.z += 1.2;
+  fireLight.intensity = heat * (closed ? 25 : 60) * (0.85 + Math.random() * 0.3);
+  kilnLight.intensity = S.chapter === 4 && !closed ? 6 : S.chapter === 3 && !closed ? 3 + heat * 20 : 0;
+  glowEl.style.opacity = (heat * (closed ? 0.18 : 0.4) * (0.9 + Math.random() * 0.2)).toFixed(3);
 
-  // the shelf card swings the view over to the shelf
-  shelfBlend = lerp(shelfBlend, use.shelf ? 1 : 0, dt * 2.5);
+  // the view follows the pot: wheel, then the kiln at night, or the shelf while the shelf card is up
   shelfListEl.classList.toggle('on', use.shelf);
   document.body.classList.toggle('shelfing', use.shelf);
-  if (shelfBlend > 0.002) {
-    camera.position.lerpVectors(HOME.pos, SHELF_VIEW.pos, shelfBlend);
-    controls.target.lerpVectors(HOME.target, SHELF_VIEW.target, shelfBlend);
+  const want = use.shelf ? 'shelf' : S.chapter >= 3 ? 'kiln' : 'home';
+  if (want !== viewName) {
+    viewName = want; viewT = 0;
+    viewFrom = { pos:camera.position.clone(), target:controls.target.clone() };
+  }
+  if (viewT < 1) {
+    viewT = Math.min(1, viewT + dt / 1.6);
+    const e = smooth(0, 1, viewT), to = VIEWS[viewName];
+    camera.position.lerpVectors(viewFrom.pos, to.pos, e);
+    controls.target.lerpVectors(viewFrom.target, to.target, e);
     camera.lookAt(controls.target);
   } else controls.update();
 

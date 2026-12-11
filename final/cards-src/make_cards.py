@@ -296,7 +296,7 @@ def kiln_card():
     b.append('<circle cx="300" cy="150" r="6" fill="#ff8a3d"/>')
     b.append('<g transform="translate(500 70)"><circle r="30" fill="#f2efe8" stroke="#333" stroke-width="3"/>'
              '<path d="M0 0 L18 -12" stroke="#c0392b" stroke-width="3"/><text y="20" text-anchor="middle" class="en" font-size="9">1250°C</text></g>')
-    b.append(label(18, 300, 300, 'Kiln', 'cover the pot', ink='#f4efe8', sub='#d6d2cc'))
+    b.append(label(18, 300, 300, 'Kiln', 'load and fire', ink='#f4efe8', sub='#d6d2cc'))
     return svg(W, H, ''.join(b))
 
 
@@ -313,7 +313,7 @@ PAGES = [
     page('Morning into afternoon', 'Cut the pot off the wheel with the wire. Once it is leather hard, trim the foot.', [wire_card(), trim_card()], 'trimming day'),
     page('Afternoon · and the morning after', 'Sign the foot with your stamp. After the kiln opens, look back at your shelf.', [stamp_card(), shelf_card()], 'my things'),
     page('A week later · Glazing', 'Hold a bucket over the pot to pour.', [bucket(15, 'Celadon', 'pour it', '#8fbfa6', 1), bucket(16, 'Snow white', 'pour it', '#efebe3', 2), bucket(17, 'Tenmoku', 'pour it', '#4a2a1c', 3)], 'glazing'),
-    page('Night · Firing', 'Cover the pot with the kiln and keep it there until the firing is done.', [kiln_card()], 'firing night'),
+    page('Night · Firing', 'Hold up the kiln to carry the pot in and close the door. Keep it up until the firing is done.', [kiln_card()], 'firing night'),
 ]
 
 HTML = f'''<!doctype html><html><head><meta charset="utf-8">

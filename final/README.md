@@ -16,8 +16,8 @@ The app is one day in the studio, told in five parts. The light through the stud
 | 9:00 AM · Throwing | Drop the clay, kick the wheel, pull the walls up, press the floor, shape the rim, cut it off the wheel | Clay, Wheel dial, Hands, Sponge, Rib, Wire |
 | 3:00 PM · Leather hard | Trim the foot and sign it with your stamp | Trimming tool, Name stamp |
 | A week later · Glazing | The pot is bisque fired. Pour a glaze | Celadon, Snow white, Tenmoku |
-| 11:00 PM · Firing | Cover the pot with the kiln and let it fire | Kiln |
-| Next morning | Open the kiln and see what came out | Shelf |
+| 11:00 PM · Firing | Carry the pot to the kiln, set it on the shelf, close the door and let it fire | Kiln |
+| Next morning | Open the kiln door and see what came out | Shelf |
 
 As in real pottery, the order matters. You can't pull walls before the clay is centered, the rib only works while the wheel spins, and you can't glaze a pot that's still wet.
 
@@ -64,7 +64,7 @@ Every finished piece goes on a shelf in the studio, cracks and all. Hold up the 
 | Hands | 13 | Bring it closer to the camera |
 | Rib | 14 | Tilt it left or right |
 | Celadon / Snow white / Tenmoku | 15 / 16 / 17 | Hold it over the pot |
-| Kiln | 18 | Hold it over the pot until the firing finishes |
+| Kiln | 18 | Hold it up to load the kiln and close the door. Keep it up until the firing finishes |
 | Sponge | 19 | Hold it while the wheel spins |
 | Wire | 20 | Hold it to cut the pot off |
 | Trimming tool | 21 | Hold it while the wheel spins |
