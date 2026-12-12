@@ -47,7 +47,17 @@ button:hover{background:rgba(34,29,25,.1)}
 /* right: camera */
 #cam{top:20px;right:20px;width:212px;padding:10px}
 #cam .view{position:relative;width:192px;height:144px;border-radius:11px;overflow:hidden;background:#2a2521}
-#cam canvas{width:100%;height:100%;transform:scaleX(-1);display:block}
+#cam canvas{width:100%;height:100%;transform:scaleX(-1);display:block;object-fit:contain}
+#cam.phone canvas{transform:none}
+#cam .ghost{background:rgba(34,29,25,.06);color:var(--ink);margin-top:6px}
+#cam .ghost:hover{background:rgba(34,29,25,.11)}
+#phoneBox{display:none;margin-top:8px;padding:10px;border-radius:12px;background:#fff;text-align:center}
+#phoneBox.open{display:block}
+#phoneBox.linked #qr,#phoneBox.linked .code{display:none}
+#qr svg{width:150px;height:150px;display:block;margin:0 auto}
+#phoneBox .code{font-size:11.5px;color:var(--muted);margin-top:6px}
+#phoneBox .code b{font-family:var(--mono);font-size:15px;color:var(--ink);letter-spacing:2px;margin-left:4px}
+#pstat{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.4}
 #cam .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:11.5px;color:#cbbfb4;text-align:center;padding:14px;line-height:1.5}
 #cam button{margin-top:9px;width:100%;background:var(--ink);color:#f6f3ee}
 #cam button:hover{background:#3a322c}
@@ -143,6 +153,8 @@ body.shelfing #title,body.shelfing #dock,body.shelfing #keys,body.shelfing #cam,
 <div id="cam" class="panel">
   <div class="view"><canvas id="vc" width="320" height="240"></canvas><div class="ph" id="ph">The webcam watches the wheel base and reads each tool's marker</div></div>
   <button id="startCam">Start camera</button>
+  <button id="phoneBtn" class="ghost">Use a phone, top-down</button>
+  <div id="phoneBox"><div id="qr"></div><div class="code" id="pcodeRow" style="display:none">Code<b id="pcode"></b></div><div id="pstat"></div></div>
   <div id="seen"></div>
   <a href="pottery-tool-cards.pdf" target="_blank">Print the tool cards (PDF, 100%)</a>
 </div>
@@ -977,7 +989,7 @@ AR.Detector.prototype.detect = function(image){
   
   this.contours = CV.findContours(this.thres, this.binary);
 
-  this.candidates = this.findCandidates(this.contours, image.width * 0.20, 0.05, 10);
+  this.candidates = this.findCandidates(this.contours, image.width * 0.12, 0.05, 10);
   this.candidates = this.clockwiseCorners(this.candidates);
   this.candidates = this.notTooNear(this.candidates, 10);
 
@@ -1195,6 +1207,8 @@ AR.Detector.prototype.rotate2 = function(src, rotation){
 };
 </script>
 
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -1821,16 +1835,69 @@ document.getElementById('startCam').addEventListener('click', e => {
   }).catch(() => { e.target.textContent = 'No camera, use the keys'; });
 });
 
+
+// ---- phone as a top-down camera: the phone streams its back camera here (WebRTC via PeerJS),
+// ---- and this page reads the markers exactly like a webcam
+let camSource = 'laptop', phonePeer = null, phoneConn = null, phoneCode = '';
+const camPanel = document.getElementById('cam'), phoneBox = document.getElementById('phoneBox'), pstat = document.getElementById('pstat');
+const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
+function useStream(stream, source) {
+  camSource = source; camPanel.classList.toggle('phone', source === 'phone');
+  video.srcObject = stream;
+  video.onloadedmetadata = () => {
+    const w = video.videoWidth || 640, h = video.videoHeight || 480;
+    if (source === 'phone') { vc.width = 640; vc.height = Math.round(640 * h / w); } else { vc.width = 320; vc.height = 240; }
+    video.play().catch(() => {}); camOn = true; document.getElementById('ph').style.display = 'none';
+  };
+}
+document.getElementById('phoneBtn').addEventListener('click', () => {
+  startAudio();
+  if (phonePeer) { phoneBox.classList.toggle('open'); return; }
+  if (typeof Peer === 'undefined') { pstat.textContent = 'Could not load the connection library. Check the internet'; phoneBox.classList.add('open'); return; }
+  phoneBox.classList.add('open'); pstat.textContent = 'Getting a studio code...';
+  const open = () => {
+    phoneCode = newCode();
+    phonePeer = new Peer('ppw-' + phoneCode);
+    phonePeer.on('open', () => {
+      const url = new URL('phone.html?code=' + phoneCode, location.href).href;
+      document.getElementById('pcode').textContent = phoneCode;
+      document.getElementById('pcodeRow').style.display = '';
+      if (typeof qrcode !== 'undefined') { const q = qrcode(0, 'M'); q.addData(url); q.make(); document.getElementById('qr').innerHTML = q.createSvgTag({ cellSize:4, margin:2, scalable:true }); }
+      pstat.textContent = 'Scan with the phone, or open phone.html and type the code';
+    });
+    phonePeer.on('call', call => {
+      call.answer();
+      call.on('stream', s => {
+        useStream(s, 'phone'); pstat.textContent = 'Phone connected. Lay the tools on the wheel base';
+        const b = document.getElementById('startCam'); b.disabled = true; b.textContent = 'Phone camera is on';
+        phoneBox.classList.add('linked');
+      });
+      call.on('close', () => { if (camSource === 'phone') { camOn = false; pstat.textContent = 'The phone disconnected. Scan again to reconnect'; phoneBox.classList.remove('linked'); } });
+    });
+    phonePeer.on('connection', c => { phoneConn = c; c.on('close', () => { if (phoneConn === c) phoneConn = null; }); });
+    phonePeer.on('error', e => {
+      if (e.type === 'unavailable-id') { phonePeer.destroy(); phonePeer = null; open(); return; }
+      pstat.textContent = 'Connection problem (' + e.type + '). Try the same Wi-Fi on both, or the phone hotspot';
+    });
+    phonePeer.on('disconnected', () => { try { phonePeer.reconnect(); } catch (e) {} });
+  };
+  open();
+});
+// tell the phone what the camera sees and what to do next, so you can work standing at the table
+setInterval(() => {
+  if (phoneConn && phoneConn.open) phoneConn.send({ seen:document.getElementById('seen').textContent, hint });
+}, 400);
+
 const angleOf = m => Math.atan2(m.corners[1].y - m.corners[0].y, m.corners[1].x - m.corners[0].x);
 const sizeOf = m => { let s = 0; for (let i = 0; i < 4; i++) { const a = m.corners[i], b = m.corners[(i + 1) % 4]; s += Math.hypot(a.x - b.x, a.y - b.y); } return s / 4; };
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
-const emptyUse = () => ({ clay:false, wheel:0, hands:0, ribT:null, glaze:null, kiln:false, sponge:false, wire:false, trim:false, stamp:false, shelf:false });
+const emptyUse = () => ({ clayOff:false, clay:false, wheel:0, hands:0, ribT:null, glaze:null, kiln:false, sponge:false, wire:false, trim:false, stamp:false, shelf:false });
 
 function readCamera(now) {
   if (!camOn || video.readyState < 2) return null;
   vx.drawImage(video, 0, 0, vc.width, vc.height);
   const ms = detector.detect(vx.getImageData(0, 0, vc.width, vc.height));
-  const out = emptyUse();
+  const out = emptyUse(), at = {};
   ms.forEach(m => {
     vx.beginPath(); vx.moveTo(m.corners[0].x, m.corners[0].y);
     for (let i = 1; i < 4; i++) vx.lineTo(m.corners[i].x, m.corners[i].y);
@@ -1839,11 +1906,13 @@ function readCamera(now) {
     const ang = angleOf(m), size = sizeOf(m);
     if (!t.seen || now - t.seen > 800) { t.ang0 = ang; t.size0 = size; t.ang = ang; }
     t.seen = now;
+    at[m.id] = { x:(m.corners[0].x + m.corners[2].x) / 2, y:(m.corners[0].y + m.corners[2].y) / 2, s:size };
     switch (m.id) {
+      case ID.base: out.wheel = Math.max(out.wheel, Math.min(1, Math.abs(wrap(ang - t.ang)) * 6)); break;
       case ID.clay: out.clay = true; break;
-      case ID.wheel: out.wheel = Math.min(1, Math.abs(wrap(ang - t.ang)) * 6); break;
+      case ID.wheel: out.wheel = Math.max(out.wheel, Math.min(1, Math.abs(wrap(ang - t.ang)) * 6)); break;
       case ID.hands: out.hands = clamp((size / t.size0 - 1) / 0.6, 0, 1) + 0.0001; break;
-      case ID.rib: out.ribT = clamp(-wrap(ang - t.ang0) / 0.9, -1, 1); break;
+      case ID.rib: out.ribT = clamp((camSource === 'phone' ? 1 : -1) * wrap(ang - t.ang0) / 0.9, -1, 1); break;   // a top-down phone sees turns unmirrored
       case ID.celadon: out.glaze = 'celadon'; break;
       case ID.white: out.glaze = 'white'; break;
       case ID.tenmoku: out.glaze = 'tenmoku'; break;
@@ -1856,6 +1925,8 @@ function readCamera(now) {
     }
     t.ang = ang;
   });
+  const B = at[ID.base], C = at[ID.clay];
+  if (B && C && Math.hypot(B.x - C.x, B.y - C.y) > B.s * 4.2) { out.clay = false; out.clayOff = true; }   // clay off to the side, not on the wheel
   document.getElementById('seen').textContent = ms.length ? 'Seeing ' + ms.map(m => NAMES[m.id] || 'ID ' + m.id).join(', ') : 'No tools seen';
   return out;
 }
@@ -1944,7 +2015,7 @@ function step(dt, now, rawDt) {
   const cam = readCamera(now), keys = readKeys(dt);
   const c = cam || emptyUse();
   Object.assign(use, {
-    clay:c.clay || keys.clay, wheel:Math.max(c.wheel, keys.wheel), hands:Math.max(c.hands, keys.hands),
+    clayOff:c.clayOff, clay:c.clay || keys.clay, wheel:Math.max(c.wheel, keys.wheel), hands:Math.max(c.hands, keys.hands),
     ribT:keys.ribT ?? c.ribT, glaze:keys.glaze || c.glaze, kiln:c.kiln || keys.kiln,
     sponge:c.sponge || keys.sponge, wire:c.wire || keys.wire, trim:c.trim || keys.trim, stamp:c.stamp || keys.stamp, shelf:c.shelf || keys.shelf,
   });
@@ -2058,6 +2129,7 @@ function sayHint(ch, can) {
   if (busy()) return say('');
   if (use.shelf) return say(shelfRecs.length ? 'Your shelf. Every piece stays, cracks and all' : 'Nothing on the shelf yet');
   if (ch === 0) {
+    if (!S.clay && use.clayOff) return say('Move the clay onto the wheel base');
     if (!S.clay) return say(use.wheel || use.hands || use.glaze || use.kiln ? 'Put the clay on the wheel first' : 'Drop the clay card on the wheel base');
     if (use.glaze || use.kiln || use.trim || use.stamp) return say('Still wet. Finish throwing, then cut the pot off with the wire');
     if (use.ribT !== null && !can.canRib) return say(!S.shaped ? 'Pull the walls up with the hands first, then use the rib' : 'The wheel stopped. Turn the wheel card (or hold 2), then use the rib');
@@ -2209,7 +2281,7 @@ addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
-window.__S = S; window.__shelf = () => shelfRecs;
+window.__S = S; window.__shelf = () => shelfRecs; window.__useStream = useStream;
 </script>
 </body>
 </html>

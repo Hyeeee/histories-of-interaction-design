@@ -48,6 +48,16 @@ Every finished piece goes on a shelf in the studio, cracks and all. Hold up the 
 
 **And a much older history: the potter's wheel.** People have thrown pots on wheels for thousands of years. Korean celadon from the Goryeo dynasty is one of the glazes here. The gestures in this prototype are the same ones potters still use. The project asks what computers would feel like if they were built around these old, embodied skills instead of the mouse and keyboard.
 
+## Phone as a top-down camera
+
+Holding cards up to a laptop webcam doesn't feel like pottery. With a phone looking straight down at the table, you lay the tools on the wheel base the way you would at a real wheel.
+
+1. On the computer, click **Use a phone, top-down**. A QR code and a 6 character code appear.
+2. Scan the QR code with the phone (or open `phone.html` and type the code), then tap **Connect and start the camera**.
+3. Mount the phone about 40 cm above the wheel base, back camera facing down.
+
+The phone only streams its camera to the computer over WebRTC (PeerJS), and the computer reads the markers as before. Seen from above, two things work like the real studio: the clay only counts when it sits on the wheel base, and turning the wheel base paper itself spins the wheel. The phone screen also shows what the camera sees and the next hint, so you can work standing at the table. If the two devices can't find each other, put both on the same Wi-Fi or connect the computer to the phone's hotspot.
+
 ## How to run it
 
 1. Print `pottery-tool-cards.pdf` at 100% and cut out the tools. Keep each white label and black square flat and uncovered.

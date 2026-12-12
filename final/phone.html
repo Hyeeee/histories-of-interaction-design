@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Paper Pottery Wheel · Phone camera</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#221d19;--muted:#6c635b;--faint:#a1978e;--clay:#b8643b;--done:#3c8460;--bad:#bf4a33;--paper:#f6f3ee;
+  --sans:"Instrument Sans","Helvetica Neue",Helvetica,Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#1b1714;color:#f3ede6;font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
+video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#1b1714}
+.card{position:fixed;left:16px;right:16px;background:rgba(246,243,238,.92);color:var(--ink);border-radius:20px;padding:18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 34px rgba(0,0,0,.25)}
+#setup{top:max(16px,env(safe-area-inset-top))}
+.eyebrow{font-family:var(--mono);font-size:11px;color:var(--clay)}
+h1{font-size:24px;font-weight:600;letter-spacing:-.4px;margin-top:4px}
+p{font-size:14px;line-height:1.5;color:var(--muted);margin-top:8px}
+ol{margin:10px 0 0 18px;font-size:14px;line-height:1.55;color:var(--muted)}
+label{display:block;font-size:12px;color:var(--muted);margin-top:14px}
+input{width:100%;margin-top:6px;font:500 20px var(--mono);letter-spacing:3px;text-transform:lowercase;padding:12px 14px;border-radius:12px;border:1px solid rgba(34,29,25,.15);background:#fff;color:var(--ink)}
+button{width:100%;margin-top:12px;font:600 16px var(--sans);color:#f6f3ee;background:var(--ink);border:0;border-radius:999px;padding:15px}
+button:disabled{opacity:.5}
+#bar{bottom:max(16px,env(safe-area-inset-bottom));display:none;padding:14px 16px}
+#bar .row{display:flex;align-items:center;gap:10px}
+#dot{width:10px;height:10px;border-radius:50%;background:var(--faint);flex:none}
+#dot.ok{background:var(--done)}#dot.bad{background:var(--bad)}
+#status{font-size:14px;font-weight:500}
+#seen{font-size:12.5px;color:var(--muted);margin-top:6px;min-height:16px}
+#hint{font-size:15px;margin-top:8px;line-height:1.4}
+#err{color:var(--bad);font-size:13px;margin-top:10px;min-height:0}
+.guide{position:fixed;left:50%;top:50%;width:62vmin;height:62vmin;transform:translate(-50%,-50%);border:2px dashed rgba(255,255,255,.55);border-radius:50%;pointer-events:none;display:none}
+</style>
+</head>
+<body>
+<video id="v" playsinline muted autoplay></video>
+<div class="guide" id="guide"></div>
+
+<div class="card" id="setup">
+  <div class="eyebrow">Paper Pottery Wheel</div>
+  <h1>Use this phone as the camera</h1>
+  <p>The phone looks straight down at the table, so you can lay the paper tools on the wheel base like the real thing.</p>
+  <ol>
+    <li>Hold or mount the phone about 40 cm above the wheel base, camera facing down.</li>
+    <li>Plug it in if you can. The screen stays on while it streams.</li>
+  </ol>
+  <label for="code">Studio code from the computer screen</label>
+  <input id="code" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="6" placeholder="abc123">
+  <button id="go">Connect and start the camera</button>
+  <div id="err"></div>
+</div>
+
+<div class="card" id="bar">
+  <div class="row"><span id="dot"></span><span id="status">Connecting...</span></div>
+  <div id="seen"></div>
+  <div id="hint"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+// The phone only streams its back camera to the computer. The computer reads the
+// markers, so the phone stays light and nothing else has to be installed.
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+if (params.get('code')) $('code').value = params.get('code');
+
+let peer = null, call = null, conn = null, stream = null, wake = null;
+function status(text, state) { $('status').textContent = text; $('dot').className = state || ''; }
+
+async function keepAwake() {
+  try { if ('wakeLock' in navigator) { wake = await navigator.wakeLock.request('screen'); } } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && stream) keepAwake(); });
+
+$('go').addEventListener('click', async () => {
+  const code = $('code').value.trim().toLowerCase();
+  $('err').textContent = '';
+  if (!/^[a-z0-9]{6}$/.test(code)) { $('err').textContent = 'Enter the 6 character code shown on the computer.'; return; }
+  $('go').disabled = true; $('go').textContent = 'Starting the camera...';
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio:false, video:{ facingMode:{ ideal:'environment' }, width:{ ideal:1280 }, height:{ ideal:720 } } });
+  } catch (e) {
+    $('go').disabled = false; $('go').textContent = 'Connect and start the camera';
+    $('err').textContent = 'The camera is blocked. Allow camera access for this page in your browser settings and try again.'; return;
+  }
+  $('v').srcObject = stream;
+  $('setup').style.display = 'none'; $('bar').style.display = 'block'; $('guide').style.display = 'block';
+  keepAwake();
+  connect(code);
+});
+
+function connect(code) {
+  status('Connecting to the studio...');
+  peer = new Peer();
+  peer.on('open', () => {
+    call = peer.call('ppw-' + code, stream);
+    conn = peer.connect('ppw-' + code, { reliable:true });
+    conn.on('open', () => status('Connected. Lay the tools on the wheel base', 'ok'));
+    conn.on('data', d => {
+      if (!d || typeof d !== 'object') return;
+      if (typeof d.seen === 'string') $('seen').textContent = d.seen;
+      if (typeof d.hint === 'string') $('hint').textContent = d.hint;
+    });
+    conn.on('close', () => status('The computer closed the connection. Reload to connect again', 'bad'));
+  });
+  peer.on('error', e => {
+    if (e.type === 'peer-unavailable') status('No studio with that code. Check the code on the computer and reload', 'bad');
+    else status('Connection problem (' + e.type + '). Put both devices on the same Wi-Fi and reload', 'bad');
+  });
+  peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
+}
+</script>
+</body>
+</html>
