@@ -1398,23 +1398,25 @@ function lumpPoint(u) {
   if (u < 0.6) { const a = (u - 0.1) / 0.5 * Math.PI / 2; return [Math.max(0.02, R * Math.pow(Math.cos(a), 0.85)), H * Math.pow(Math.sin(a), 0.9)]; }
   return [lerp(0.02, 0.001, (u - 0.6) / 0.4), H - 0.02 * (u - 0.6)];
 }
-const potH = p => lerp(1.05, 3.3, p);
+const plateOf = f => smooth(1, 2, f);                      // 0 = cup or bowl, 1 = flat plate
+const potH = (p, f = 0) => lerp(1.05, 3.3, p) * (1 - 0.7 * plateOf(f));
 function potPoint(u, p, f, trim = 0) {
-  const h = potH(p), rb = lerp(0.95, 0.78, p), w = 0.11, floor = 0.22;
-  const rTop = rb * (1 + 0.62 * f);
-  const belly = 0.26 * (f < 0 ? 1 + (-f) * 0.9 : 1 - f * 0.7);
+  const pl = plateOf(f), h = potH(p, f), rb = lerp(0.95, 0.78, p) * (1 + 0.28 * pl), w = 0.11, floor = 0.22;
+  const rTop = Math.min(rb * (1 + 0.62 * f), 2.05);              // never wider than the wheel head
+  const belly = 0.26 * (f < 0 ? 1 + (-f) * 0.9 : Math.max(0, 1 - Math.min(f, 1) * 0.7)) * (1 - pl);
+  const yt = t => Math.pow(t, 1 + 1.3 * pl);                     // a plate stays flat, then lifts at the rim
   const foot = t => trim * 0.17 * (1 - smooth(0.05, 0.13, t));      // trimming cuts in a foot ring
   const r = t => rb * (1 - t) + rTop * t + rb * belly * Math.sin(Math.PI * Math.min(1, t * 1.05)) * p - foot(t);
   if (u < 0.1) {
     const rEdge = rb - trim * 0.17, rr = lerp(0.001, rEdge, u / 0.1);
     return [rr, trim * 0.09 * (1 - smooth(rEdge - 0.2, rEdge - 0.12, rr))];   // recess inside the foot ring
   }
-  if (u < 0.55) { const t = (u - 0.1) / 0.45; return [r(t), h * t]; }
+  if (u < 0.55) { const t = (u - 0.1) / 0.45; return [r(t), h * yt(t)]; }
   if (u < 0.6) { const a = (u - 0.55) / 0.05 * Math.PI; return [r(1) - w / 2 + Math.cos(a) * w / 2, h + Math.sin(a) * 0.05]; }
-  if (u < 0.92) { const t = 1 - (u - 0.6) / 0.32; return [Math.max(0.03, r(t) + foot(t) - w), Math.max(floor, h * t)]; }
+  if (u < 0.92) { const t = 1 - (u - 0.6) / 0.32; return [Math.max(0.03, r(t) + foot(t) - w), Math.max(floor, h * yt(t))]; }
   return [lerp(Math.max(0.03, r(0) + foot(0) - w), 0.001, (u - 0.92) / 0.08), floor];
 }
-function outerR(y, p, f, trim) { const t = clamp(y / potH(p), 0, 1); return potPoint(0.1 + 0.45 * t, p, f, trim)[0]; }
+function outerR(y, p, f, trim) { const t = Math.pow(clamp(y / potH(p, f), 0, 1), 1 / (1 + 1.3 * plateOf(f))); return potPoint(0.1 + 0.45 * t, p, f, trim)[0]; }
 function potGeometry(p, f, trim, wob, open) {
   const pts = [];
   for (let i = 0; i < N; i++) {
@@ -1450,7 +1452,7 @@ function paintGlaze() {
   if (!col) return;
   const base = baseColor();
   const top = S.glaze ? (S.result ? S.result.glazeColor : GLAZES[S.glaze].color) : base;
-  const hMax = potH(S.pull) + 0.06;
+  const hMax = potH(S.pull, S.flare) + 0.06;
   const c = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
     const y = pos.getY(i), ang = Math.atan2(pos.getZ(i), pos.getX(i));
@@ -1481,7 +1483,7 @@ function crackMeshes(p, f, trim, seed, n) {
   let s = seed * 1000;
   const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
   for (let c = 0; c < n; c++) {
-    const a0 = rnd() * Math.PI * 2, top = lerp(0.45, 1.0, rnd()) * Math.min(1, potH(p) * 0.45);
+    const a0 = rnd() * Math.PI * 2, top = lerp(0.45, 1.0, rnd()) * Math.min(1, potH(p, f) * 0.45);
     const pts = [];
     for (let k = 0; k <= 10; k++) {
       const y = 0.01 + top * k / 10, a = a0 + (k % 2 ? 1 : -1) * (0.025 + rnd() * 0.04);
@@ -1615,7 +1617,7 @@ sink.position.set(11.6, 0.6, 3.5); scene.add(sink);
 // ------------------------------------------------------------
 // 6. Kiln result: what makes a foot crack
 // ------------------------------------------------------------
-function shapeName(f) { return f < -0.35 ? 'vase' : f > 0.35 ? 'bowl' : 'cup'; }
+function shapeName(f) { return f < -0.35 ? 'vase' : f > 1.55 ? 'plate' : f > 1.1 ? 'wide bowl' : f > 0.35 ? 'bowl' : 'cup'; }
 function fireResult() {
   // real reasons a foot splits in the kiln: a thick, untrimmed foot dries and shrinks
   // unevenly; an uncompressed floor; very thin tall walls; opening the kiln mid-firing.
@@ -1624,7 +1626,8 @@ function fireResult() {
   if (S.trim < 1) { risk += 0.24; why.push('The foot was never trimmed, so the bottom stayed thick. Thick and thin parts shrink at different speeds.'); }
   if (S.sponge < 1) { risk += 0.1; why.push('The floor was not pressed down with the sponge.'); }
   if (S.pull > 0.97) { risk += 0.06; why.push('The walls were pulled very tall and thin.'); }
-  if (Math.abs(S.flare) > 0.85) { risk += 0.06; why.push('The rim was pushed far out of line.'); }
+  if (S.flare < -0.85) { risk += 0.06; why.push('The neck was pulled in very tight.'); }
+  if (S.flare > 1.6) { risk += 0.06; why.push('A wide, flat plate dries unevenly across its floor.'); }
   if (S.interrupts > 0) { risk += 0.12 * Math.min(2, S.interrupts); why.push('The kiln was opened while it was still firing.'); }
   risk = clamp(risk, 0.06, 0.75);
   const cracked = Math.random() < risk;
@@ -1965,7 +1968,7 @@ function step(dt, now, rawDt) {
   const canSponge = throwing && S.center >= 0.6 && S.speed > 0.1;
   if (use.sponge && canSponge) S.sponge = Math.min(1, S.sponge + dt * 0.5);
   const canRib = throwing && S.shaped && S.speed > 0.1;
-  if (use.ribT !== null && canRib) S.flareT = use.ribT;
+  if (use.ribT !== null && canRib && Math.abs(use.ribT) > 0.15) S.flareT = clamp(S.flareT + use.ribT * dt * 0.75, -1, 2);
   S.flare = lerp(S.flare, S.flareT, Math.min(1, dt * 1.8));
   const canCut = throwing && S.shaped;
   if (use.wire && canCut) {
@@ -2059,6 +2062,7 @@ function sayHint(ch, can) {
     if (use.glaze || use.kiln || use.trim || use.stamp) return say('Still wet. Finish throwing, then cut the pot off with the wire');
     if (use.ribT !== null && !can.canRib) return say(!S.shaped ? 'Pull the walls up with the hands first, then use the rib' : 'The wheel stopped. Turn the wheel card (or hold 2), then use the rib');
     if (use.hands > 0 && !can.canPull) return say(S.center < 0.6 ? 'Center the clay first: turn the wheel card (or hold 2)' : 'The wheel stopped. Turn the wheel card (or hold 2), then lift the hands');
+    if (use.ribT !== null && can.canRib) return say(use.ribT > 0.15 ? (S.flareT >= 2 ? 'As wide as it goes. A flat plate' : S.flareT > 1.2 ? 'Opening it out into a plate...' : 'Widening the rim. Keep going for a wide plate') : use.ribT < -0.15 ? (S.flareT <= -1 ? 'As narrow as it goes' : 'Narrowing the neck...') : 'Tilt the rib left to narrow, right to widen');
     if (use.sponge && !can.canSponge) return say(S.center < 0.6 ? 'Center the clay before you press the floor' : 'Spin the wheel, then press the floor with the sponge');
     if (use.sponge) return say(S.sponge < 1 ? 'Pressing the floor down so it won\'t crack later' : 'The floor is compressed');
     if (use.wire && !S.shaped) return say('Throw the pot first, then cut it off');
@@ -2138,11 +2142,11 @@ function frame(now) {
     clay.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
     if (S.chapter === 1 && !busy()) S.flip = Math.min(1, S.flip + dt * 0.9);
     if (S.chapter !== 1) S.flip = Math.max(0, S.flip - dt * 2);
-    const fe = smooth(0, 1, S.flip), hh = potH(S.pull) + 0.05;
+    const fe = smooth(0, 1, S.flip), hh = potH(S.pull, S.flare) + 0.05;
     clay.rotation.x = Math.PI * fe;
     clay.position.y += hh * fe + Math.sin(Math.PI * fe) * 1.2;   // lift, turn over, set it down on its rim
   }
-  const h = potH(S.pull), topR = potPoint(0.55, S.pull, S.flare, S.trim)[0];
+  const h = potH(S.pull, S.flare), topR = potPoint(0.55, S.pull, S.flare, S.trim)[0];
   const fade = (mat, on, r = 8) => { mat.opacity = lerp(mat.opacity, on ? 1 : 0, dt * r); };
 
   skin.opacity = lerp(skin.opacity, use.hands > 0 && can.canPull ? 0.85 : 0, dt * 8);
@@ -2160,7 +2164,7 @@ function frame(now) {
   wireMesh.position.set(0, 0.03, lerp(2.3, -2.3, S.cutP));
 
   fade(trimMesh.material, use.trim && can.canTrim);
-  trimMesh.position.set(outerR(0.06, S.pull, S.flare, S.trim) * 0.8, potH(S.pull) + 0.12, 0.3);
+  trimMesh.position.set(outerR(0.06, S.pull, S.flare, S.trim) * 0.8, potH(S.pull, S.flare) + 0.12, 0.3);
 
   const pourOn = use.glaze && can.canGlaze && S.cover < 1;
   if (use.glaze) streamMat.color.copy(GLAZES[use.glaze].color);

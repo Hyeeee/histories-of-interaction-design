@@ -62,7 +62,7 @@ Every finished piece goes on a shelf in the studio, cracks and all. Hold up the 
 | Clay | 11 | Show it |
 | Wheel (speed dial) | 12 | Turn it |
 | Hands | 13 | Bring it closer to the camera |
-| Rib | 14 | Tilt it left or right |
+| Rib | 14 | Tilt it left to narrow the neck, right to widen the rim. Keep it tilted right to open the pot into a wide, flat plate |
 | Celadon / Snow white / Tenmoku | 15 / 16 / 17 | Hold it over the pot |
 | Kiln | 18 | Hold it up to load the kiln and close the door. Keep it up until the firing finishes |
 | Sponge | 19 | Hold it while the wheel spins |
