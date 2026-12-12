@@ -4,84 +4,112 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Paper Pottery Wheel · A day in the studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#17120f; --ink:#f3ebe2; --muted:#b5a89c; --faint:#7d7067;
-  --line:rgba(243,235,226,.14); --panel:rgba(30,23,19,.72);
-  --done:#9fd3b4; --now:#ffcf8a; --bad:#ff9b85;
+  --paper:rgba(250,248,244,.84); --paper-solid:#f6f3ee;
+  --ink:#221d19; --muted:#6c635b; --faint:#a1978e; --line:rgba(34,29,25,.09);
+  --clay:#b8643b; --done:#3c8460; --bad:#bf4a33; --shadow:0 10px 34px rgba(20,14,10,.14),0 1px 3px rgba(20,14,10,.08);
+  --sans:"Instrument Sans","Helvetica Neue",Helvetica,Arial,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:var(--bg);color:var(--ink);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;overflow:hidden}
+html,body{height:100%;background:#cfc9c0;color:var(--ink);font-family:var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
 #stage{position:fixed;inset:0}
 #glow{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(60% 55% at 50% 58%,rgba(255,120,40,.55),rgba(160,40,10,.25) 55%,rgba(20,5,0,.6));mix-blend-mode:screen;transition:opacity .2s}
-.panel{position:fixed;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px}
-#title{top:22px;left:24px;padding:14px 16px;width:250px;max-height:calc(100vh - 44px);overflow:auto}
-#title h1{font-size:17px;font-weight:600;letter-spacing:.2px}
-#title p{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.45}
-#steps{list-style:none;margin-top:10px;display:grid;gap:2px}
-#steps li{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--faint);padding:5px 9px;border-radius:8px;transition:all .25s}
-#steps li.ch{font-size:10.5px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);padding:9px 9px 3px;opacity:.55}
-#steps li.ch.cur{opacity:1;color:var(--now)}
-#steps li .dot{width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor;flex:none}
-#steps li small{margin-left:auto;font-size:10.5px;opacity:.8}
-#steps li.opt small::before{content:"optional · ";opacity:.7}
-#steps li.now{color:var(--now);background:rgba(255,207,138,.08)}
+.panel{position:fixed;background:var(--paper);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);border-radius:18px;box-shadow:var(--shadow)}
+.mono{font-family:var(--mono)}
+button{font:inherit;font-size:13px;font-weight:500;color:var(--ink);background:rgba(34,29,25,.05);border:0;border-radius:999px;padding:9px 14px;cursor:pointer;transition:background .2s}
+button:hover{background:rgba(34,29,25,.1)}
+
+/* left: the day */
+#title{top:20px;left:20px;padding:18px 18px 14px;width:252px;max-height:calc(100vh - 40px);overflow:auto}
+#title .eyebrow{font-family:var(--mono);font-size:10.5px;color:var(--clay);letter-spacing:.2px}
+#title h1{font-size:19px;font-weight:600;letter-spacing:-.2px;margin-top:4px}
+#title p{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45}
+#steps{list-style:none;margin-top:14px;display:grid;gap:1px;border-top:1px solid var(--line);padding-top:8px}
+#steps li{display:flex;align-items:center;gap:10px;white-space:nowrap;font-size:13px;color:var(--muted);padding:6px 8px;border-radius:10px;transition:background .25s,color .25s}
+#steps li[data-s]:not(.inch){display:none}
+#steps li.ch{font-family:var(--mono);font-size:10.5px;color:var(--faint);padding:8px 8px 3px}
+#steps li.ch.cur{color:var(--clay)}
+#steps li.ch.past{color:var(--done)}
+#steps li .dot{width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor;flex:none;opacity:.7}
+#steps li small{margin-left:auto;font-size:11px;color:var(--faint)}
+#steps li.opt small::before{content:"optional · "}
+#steps li.now{color:var(--ink);background:rgba(184,100,59,.1)}
+#steps li.now .dot{border-color:var(--clay);opacity:1}
 #steps li.done{color:var(--done)}
-#steps li.done .dot{background:currentColor}
-#steps li.skip{opacity:.4}
-#steps li.active{background:rgba(255,255,255,.07)}
-#cam{top:22px;right:24px;width:248px;padding:12px}
-#cam .view{position:relative;width:224px;height:168px;border-radius:9px;overflow:hidden;background:#0d0a08}
+#steps li.done .dot{background:currentColor;opacity:1}
+#steps li.skip{opacity:.45}
+#steps li.active{background:rgba(34,29,25,.06)}
+
+/* right: camera */
+#cam{top:20px;right:20px;width:212px;padding:10px}
+#cam .view{position:relative;width:192px;height:144px;border-radius:11px;overflow:hidden;background:#2a2521}
 #cam canvas{width:100%;height:100%;transform:scaleX(-1);display:block}
-#cam .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;color:var(--faint);text-align:center;padding:16px;line-height:1.5}
-#cam button{margin-top:10px;width:100%}
-#seen{margin-top:8px;font-size:11.5px;color:var(--muted);min-height:15px}
-button{font:inherit;font-size:13px;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:9px;padding:9px 12px;cursor:pointer}
-button:hover{background:rgba(255,255,255,.14)}
-#hint{left:50%;bottom:30px;transform:translateX(-50%);padding:13px 22px;font-size:15px;text-align:center;max-width:min(580px,80vw);transition:opacity .3s}
-#keys{right:24px;bottom:24px;padding:12px;width:248px}
+#cam .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:11.5px;color:#cbbfb4;text-align:center;padding:14px;line-height:1.5}
+#cam button{margin-top:9px;width:100%;background:var(--ink);color:#f6f3ee}
+#cam button:hover{background:#3a322c}
+#cam button:disabled{background:rgba(34,29,25,.08);color:var(--muted)}
+#seen{margin-top:7px;font-size:11px;color:var(--muted);min-height:14px;padding:0 4px}
+#cam a{display:block;margin:4px 4px 2px;font-size:11px;color:var(--faint)}
+
+/* bottom right: sound + keys */
+#dock{right:20px;bottom:20px;padding:6px;display:flex;gap:4px;align-items:center}
+#dock button{padding:8px 13px}
+#dock button.on{background:rgba(184,100,59,.14);color:var(--clay)}
+#keys{right:20px;bottom:72px;padding:12px;width:252px;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .25s,transform .25s}
+#keys.open{opacity:1;transform:none;pointer-events:auto}
+#keys h3{font-size:11.5px;font-weight:500;color:var(--muted);margin:0 2px 9px}
 #keys .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
-#keys button{padding:6px 3px;font-size:11px;line-height:1.2}
-#keys button b{display:block;font-size:10px;color:var(--faint);font-weight:500}
-#keys button.active{background:rgba(255,207,138,.18);border-color:rgba(255,207,138,.5)}
-#keys .row{display:flex;gap:6px;margin-top:8px}
+#keys button{border-radius:10px;padding:7px 3px;font-size:11.5px;line-height:1.2}
+#keys button b{display:block;font-family:var(--mono);font-size:10px;color:var(--faint);font-weight:400;margin-top:2px}
+#keys button.active{background:rgba(184,100,59,.18)}
+#keys .row{display:flex;gap:5px;margin-top:6px}
 #keys .row button{flex:1}
-#keys h3{font-size:11px;font-weight:500;color:var(--faint);margin-bottom:8px;letter-spacing:.3px}
+
+/* bottom: hint */
+#hint{left:50%;bottom:22px;transform:translateX(-50%);padding:11px 20px;font-size:14.5px;text-align:center;max-width:min(680px,64vw);border-radius:999px;transition:opacity .3s;line-height:1.4}
+
 /* chapter card between times of day */
-#chapter{position:fixed;inset:0;display:grid;place-items:center;background:rgba(12,9,7,.92);opacity:0;pointer-events:none;transition:opacity .9s;text-align:center;z-index:5}
+#chapter{position:fixed;inset:0;display:grid;place-items:center;background:rgba(240,236,229,.94);opacity:0;pointer-events:none;transition:opacity .9s,background .9s;text-align:center;z-index:5}
+#chapter.night{background:rgba(20,16,14,.94);color:#f1ebe3}
 #chapter.on{opacity:1}
-#chapter .time{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--now)}
-#chapter h2{font-size:34px;font-weight:300;margin-top:10px;letter-spacing:.3px}
-#chapter p{font-size:14px;color:var(--muted);margin-top:10px;line-height:1.6;max-width:460px}
-#chapter .ko{font-size:12px;color:var(--faint);margin-top:6px}
+#chapter .time{font-family:var(--mono);font-size:13px;color:var(--clay)}
+#chapter h2{font-size:42px;font-weight:500;letter-spacing:-.8px;margin-top:12px}
+#chapter p{font-size:15px;color:var(--muted);margin:12px auto 0;line-height:1.6;max-width:460px}
+#chapter.night p{color:#b9ada2}
+
 /* intro */
-#intro{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(70% 70% at 50% 40%,rgba(40,30,24,.86),rgba(12,9,7,.97));z-index:6;transition:opacity .8s}
-#intro .box{max-width:520px;padding:0 28px}
-#intro .eyebrow{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--now)}
-#intro h1{font-size:38px;font-weight:300;margin-top:10px}
-#intro p{font-size:15px;line-height:1.7;color:#d9cdc1;margin-top:16px}
-#intro p.ko{font-size:13px;color:var(--faint);margin-top:10px;line-height:1.6}
-#intro button{margin-top:26px;font-size:15px;padding:12px 22px;background:rgba(255,207,138,.16);border-color:rgba(255,207,138,.45)}
+#intro{position:fixed;inset:0;display:grid;place-items:center;background:rgba(240,236,229,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:6;transition:opacity .8s}
+#intro .box{max-width:540px;padding:40px 40px 36px;background:var(--paper-solid);border-radius:24px;box-shadow:var(--shadow);margin:0 20px}
+#intro .eyebrow{font-family:var(--mono);font-size:12px;color:var(--clay)}
+#intro h1{font-size:44px;font-weight:500;letter-spacing:-1.2px;margin-top:10px;line-height:1.05}
+#intro p{font-size:15px;line-height:1.65;color:var(--muted);margin-top:16px}
+#intro button{margin-top:26px;font-size:15px;padding:13px 24px;background:var(--ink);color:#f6f3ee}
+#intro button:hover{background:#3a322c}
+#intro .meta{font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:16px}
+
 /* kiln result */
-#result{position:fixed;left:50%;top:9%;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity 1.2s;pointer-events:none;max-width:min(560px,86vw)}
+#result{left:50%;top:22px;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity 1.2s;pointer-events:none;max-width:min(520px,60vw);padding:16px 24px 18px}
 #result.on{opacity:1}
-#result .k{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--muted)}
-#result h2{font-size:30px;font-weight:300;margin-top:8px}
-#result .verdict{font-size:16px;margin-top:8px}
+#result .k{font-family:var(--mono);font-size:11px;color:var(--faint)}
+#result h2{font-size:24px;font-weight:500;letter-spacing:-.4px;margin-top:4px}
+#result .verdict{font-size:15px;font-weight:500;margin-top:4px}
 #result .verdict.bad{color:var(--bad)}
 #result .verdict.good{color:var(--done)}
-#result .why{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.55}
-#result h2,#result .verdict,#result .why{text-shadow:0 1px 10px rgba(0,0,0,.75)}
+#result .why{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.5}
+
 /* shelf labels */
-#shelfList{position:fixed;left:50%;top:22px;transform:translateX(-50%);display:flex;gap:8px;opacity:0;transition:opacity .5s;pointer-events:none;flex-wrap:wrap;justify-content:center;max-width:90vw}
+#shelfList{position:fixed;left:50%;top:20px;transform:translateX(-50%);display:flex;gap:6px;opacity:0;transition:opacity .5s;pointer-events:none;flex-wrap:wrap;justify-content:center;max-width:62vw}
 #shelfList.on{opacity:1}
-#shelfList div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:11.5px;line-height:1.4;color:var(--muted);min-width:110px}
+#shelfList div{background:var(--paper);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--shadow);border-radius:12px;padding:7px 10px;font-size:11px;line-height:1.4;color:var(--muted)}
 #shelfList b{display:block;color:var(--ink);font-weight:500}
 #shelfList .bad{color:var(--bad)}
-body.shelfing #title,body.shelfing #keys,body.shelfing #cam,body.shelfing #result{opacity:.12;transition:opacity .5s}
-#title,#keys,#cam{transition:opacity .5s}
-#shelfList div{min-width:0;padding:6px 9px;font-size:11px}
-@media (max-width:900px){#keys,#cam{display:none}}
+body.shelfing #title,body.shelfing #dock,body.shelfing #keys,body.shelfing #cam,body.shelfing #result{opacity:.1;transition:opacity .5s}
+#title,#dock,#cam{transition:opacity .5s}
+@media (max-width:900px){#keys,#cam,#dock{display:none}#title{width:200px}}
 </style>
 </head>
 <body>
@@ -89,8 +117,9 @@ body.shelfing #title,body.shelfing #keys,body.shelfing #cam,body.shelfing #resul
 <div id="glow"></div>
 
 <div id="title" class="panel">
+  <div class="eyebrow">Ceramics studio, 2F</div>
   <h1>Paper Pottery Wheel</h1>
-  <p>A day in my old ceramics studio, made with paper tools</p>
+  <p>A day at the wheel, made with paper tools</p>
   <ol id="steps">
     <li class="ch" data-c="0">9:00 AM · Throwing</li>
     <li data-s="clay"><span class="dot"></span>Clay<small>drop</small></li>
@@ -100,7 +129,7 @@ body.shelfing #title,body.shelfing #keys,body.shelfing #cam,body.shelfing #resul
     <li data-s="rib" class="opt"><span class="dot"></span>Rib<small>tilt</small></li>
     <li data-s="wire"><span class="dot"></span>Wire<small>cut off</small></li>
     <li class="ch" data-c="1">3:00 PM · Leather hard</li>
-    <li data-s="trim" class="opt"><span class="dot"></span>Trimming tool<small>flip, trim</small></li>
+    <li data-s="trim" class="opt"><span class="dot"></span>Trimming tool<small>trim</small></li>
     <li data-s="stamp" class="opt"><span class="dot"></span>Name stamp<small>press</small></li>
     <li class="ch" data-c="2">A week later · Glazing</li>
     <li data-s="glaze"><span class="dot"></span>Glaze<small>pour</small></li>
@@ -112,14 +141,14 @@ body.shelfing #title,body.shelfing #keys,body.shelfing #cam,body.shelfing #resul
 </div>
 
 <div id="cam" class="panel">
-  <div class="view"><canvas id="vc" width="320" height="240"></canvas><div class="ph" id="ph">The webcam watches the wheel base. Tools are read by their markers.</div></div>
+  <div class="view"><canvas id="vc" width="320" height="240"></canvas><div class="ph" id="ph">The webcam watches the wheel base and reads each tool's marker</div></div>
   <button id="startCam">Start camera</button>
   <div id="seen"></div>
-  <a href="pottery-tool-cards.pdf" target="_blank" style="display:block;margin-top:6px;font-size:11px;color:var(--faint)">Print the tool cards (PDF, 100%)</a>
+  <a href="pottery-tool-cards.pdf" target="_blank">Print the tool cards (PDF, 100%)</a>
 </div>
 
 <div id="keys" class="panel">
-  <h3>No camera? Hold a key or button</h3>
+  <h3>No camera? Hold a key or a button</h3>
   <div class="grid">
     <button data-k="1">Clay<b>1</b></button>
     <button data-k="2">Wheel<b>2</b></button>
@@ -139,9 +168,13 @@ body.shelfing #title,body.shelfing #keys,body.shelfing #cam,body.shelfing #resul
   </div>
   <div class="row"><button id="save">Save image</button></div>
 </div>
+<div id="dock" class="panel">
+  <button id="musicBtn" class="on">Music on</button>
+  <button id="keysBtn">Keys</button>
+</div>
 
 <div id="hint" class="panel">Start the camera, or hold 1 to drop the clay</div>
-<div id="result"><div class="k">Opening the kiln</div><h2 id="resTitle"></h2><div class="verdict" id="resVerdict"></div><div class="why" id="resWhy"></div></div>
+<div id="result" class="panel"><div class="k">Opening the kiln</div><h2 id="resTitle"></h2><div class="verdict" id="resVerdict"></div><div class="why" id="resWhy"></div></div>
 <div id="shelfList"></div>
 
 <div id="chapter"><div><div class="time" id="chTime"></div><h2 id="chTitle"></h2><p id="chLine"></p></div></div>
@@ -152,6 +185,7 @@ body.shelfing #title,body.shelfing #keys,body.shelfing #cam,body.shelfing #resul
   <p>I studied ceramics for my bachelor's in Korea. These days I mostly work in software, and I started to miss making things with my hands: the wet clay, the slow wheel, the wait for the kiln.</p>
   <p>This is one day in my old studio, rebuilt with paper tools. Each card is a tool. Show it to the camera and use it the way you would use the real thing.</p>
   <button id="begin">Walk into the studio</button>
+  <div class="meta">Sound on · webcam optional · keys work too</div>
 </div></div>
 
 <!-- js-aruco (Juan Mellado, MIT), same library as the week 3 paper controller -->
@@ -1186,15 +1220,15 @@ const WET = new THREE.Color('#7a422b'), LEATHER = new THREE.Color('#a0664a'), BI
 // ------------------------------------------------------------
 const CHAPTERS = [
   { time:'9:00 AM', title:'The studio is still quiet', line:'Wedge the clay, wet your hands, and get the wheel going. Center first. Everything else comes after.',
-    bg:'#2a2521', win:'#dbe6f2', winI:1.0, key:'#fff2e0', keyI:115, hemi:'#f2e7da' },
+    bg:'#cfc9c0', win:'#dbe6f2', winI:1.0, key:'#fff2e0', keyI:105, hemi:'#f2ece4', fluo:1, wall:'#ffffff' },
   { time:'3:00 PM', title:'Leather hard', line:'The pot dried on the board since this morning. Turn it upside down on the wheel, trim the foot, and sign the bottom.',
-    bg:'#2e2017', win:'#ffbf73', winI:1.2, key:'#ffc993', keyI:120, hemi:'#ffd9b0' },
+    bg:'#d6bfa3', win:'#ffc27a', winI:1.2, key:'#ffc993', keyI:110, hemi:'#ffe0bd', fluo:0.55, wall:'#ffe7cc' },
   { time:'A week later · 7:00 PM', title:'Bisque fired', line:'It came out of the first firing pale and dry. Pick a glaze and pour.',
-    bg:'#1c1d20', win:'#1f2c45', winI:0.6, key:'#eef3ff', keyI:105, hemi:'#dfe6f2' },
+    bg:'#2b2e35', win:'#1f2c45', winI:0.6, key:'#eef3ff', keyI:100, hemi:'#dfe6f2', fluo:1, wall:'#eef1f6' },
   { time:'11:00 PM', title:'Loading the kiln', line:'Carry the pot to the kiln, set it on the shelf and close the door. It fires through the night.',
-    bg:'#120c09', win:'#0b1020', winI:0.35, key:'#ffb37d', keyI:55, hemi:'#5a3a2a' },
+    bg:'#141011', win:'#0b1020', winI:0.35, key:'#ffb37d', keyI:55, hemi:'#5a3a2a', fluo:0.08, wall:'#8a7f78' },
   { time:'Next morning · 8:00 AM', title:'Opening the kiln', line:'Still warm. You never really know what comes out until you open the door.',
-    bg:'#25272b', win:'#e3ecf6', winI:1.0, key:'#f6f8ff', keyI:115, hemi:'#e9edf3' },
+    bg:'#d2d0cc', win:'#e3ecf6', winI:1.0, key:'#f6f8ff', keyI:105, hemi:'#eef1f5', fluo:1, wall:'#ffffff' },
 ];
 
 // ------------------------------------------------------------
@@ -1221,29 +1255,29 @@ const renderer = new THREE.WebGLRenderer({ antialias:true, preserveDrawingBuffer
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 0.95;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 stage.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(CHAPTERS[0].bg);
-scene.fog = new THREE.Fog(CHAPTERS[0].bg, 16, 34);
+scene.fog = new THREE.Fog(CHAPTERS[0].bg, 26, 48);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.35;
 
-const camera = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, 0.1, 100);
-const HOME = { pos:new THREE.Vector3(0, 6.2, 10.5), target:new THREE.Vector3(0, 1.3, 0) };
+const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 100);
+const HOME = { pos:new THREE.Vector3(0, 6.4, 12.4), target:new THREE.Vector3(0, 1.5, -0.6) };
 const SHELF_VIEW = { pos:new THREE.Vector3(5.2, 3.9, 5.4), target:new THREE.Vector3(5.2, 3.3, -6.2) };
 camera.position.copy(HOME.pos);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.copy(HOME.target);
 controls.enableDamping = true; controls.enablePan = false;
-controls.minDistance = 5; controls.maxDistance = 17;
+controls.minDistance = 5; controls.maxDistance = 16;
 controls.maxPolarAngle = Math.PI * 0.47;
 
-const hemi = new THREE.HemisphereLight(CHAPTERS[0].hemi, '#2a1a12', 0.55); scene.add(hemi);
+const hemi = new THREE.HemisphereLight(CHAPTERS[0].hemi, '#6b5a4c', 0.7); scene.add(hemi);
 const key = new THREE.SpotLight(CHAPTERS[0].key, CHAPTERS[0].keyI, 30, 0.55, 0.6, 1.6);
 key.position.set(4, 10, 5); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0004;
 scene.add(key);
@@ -1301,21 +1335,6 @@ const KILN_VIEW = (() => {
   const c = new THREE.Vector3(-7.4, 1.0, -2.6), f = new THREE.Vector3(Math.sin(0.45), 0, Math.cos(0.45));
   return { pos:c.clone().addScaledVector(f, 12.5).add(new THREE.Vector3(0, 3.2, 0)), target:c.clone().add(new THREE.Vector3(0, 0.6, 0)) };
 })();
-
-// floor and back wall
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color:'#3a2c22', roughness:0.95 }));
-floor.rotation.x = -Math.PI / 2; floor.position.y = -0.9; floor.receiveShadow = true; scene.add(floor);
-const wallMat = new THREE.MeshStandardMaterial({ color:'#5a4a3e', roughness:1 });
-const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 16), wallMat); wall.position.set(0, 7, -8); scene.add(wall);
-
-// studio window on the back wall: its light tells the time of day
-const winGroup = new THREE.Group(); winGroup.position.set(-4.6, 4.2, -7.95); scene.add(winGroup);
-const glassMat = new THREE.MeshBasicMaterial({ color:CHAPTERS[0].win });
-const glass = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 3.6), glassMat); winGroup.add(glass);
-const frameMat = new THREE.MeshStandardMaterial({ color:'#2b231e', roughness:0.8 });
-[[0, 1.85, 5.5, 0.14], [0, -1.85, 5.5, 0.14], [-2.68, 0, 0.14, 3.8], [2.68, 0, 0.14, 3.8], [0, 0, 0.09, 3.6], [0, 0.2, 5.2, 0.08]].forEach(([x, y, w, h]) => {
-  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.12), frameMat); b.position.set(x, y, 0.06); winGroup.add(b);
-});
 
 // shelf of finished pieces (wooden ware boards on brackets)
 const wood = new THREE.MeshStandardMaterial({ color:'#8a6646', roughness:0.8 });
@@ -1480,6 +1499,119 @@ function setCracks(n) {
   if (n > 0) { crackGroup = crackMeshes(S.pull, S.flare, S.trim, S.seed, n); marks.add(crackGroup); }
 }
 
+// the studio room: a school ceramics room with concrete floor, painted block walls,
+// factory windows, tube lights and other students' wheels
+function canvasTex(w, h, draw, rx = 1, ry = 1) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; return t;
+}
+let rs = 7; const rr = () => { rs = (rs * 16807) % 2147483647; return (rs - 1) / 2147483646; };
+// concrete floor with old clay stains and joints
+const floorTex = canvasTex(1024, 1024, (g, w, h) => {
+  g.fillStyle = '#a9a39a'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 9000; i++) { const v = 140 + rr() * 50; g.fillStyle = `rgba(${v},${v - 4},${v - 10},${0.15 + rr() * 0.2})`; g.fillRect(rr() * w, rr() * h, 2, 2); }
+  for (let i = 0; i < 26; i++) {
+    const x = rr() * w, y = rr() * h, r = 20 + rr() * 90;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, `rgba(140,98,72,${0.18 + rr() * 0.2})`); gr.addColorStop(1, 'rgba(140,98,72,0)');
+    g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, r, r * (0.5 + rr() * 0.6), rr() * 3, 0, 7); g.fill();
+  }
+  g.strokeStyle = 'rgba(70,64,58,.35)'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
+}, 5, 5);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ map:floorTex, roughness:0.92 }));
+floor.rotation.x = -Math.PI / 2; floor.position.y = -0.9; floor.receiveShadow = true; scene.add(floor);
+
+// painted cinder block walls
+const blockTex = canvasTex(512, 512, (g, w, h) => {
+  g.fillStyle = '#dcd5ca'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 4000; i++) { g.fillStyle = `rgba(120,110,100,${rr() * 0.06})`; g.fillRect(rr() * w, rr() * h, 2, 2); }
+  g.strokeStyle = 'rgba(150,140,128,.55)'; g.lineWidth = 3;
+  for (let r = 0; r < 8; r++) {
+    const y = r * 64; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke();
+    for (let k = 0; k < 4; k++) { const x = k * 128 + (r % 2 ? 64 : 0); g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 64); g.stroke(); }
+  }
+}, 6, 2.5);
+const wallMat = new THREE.MeshStandardMaterial({ map:blockTex, roughness:0.95 });
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 10), wallMat); wall.position.set(0, 4.1, -8); wall.receiveShadow = true; scene.add(wall);
+const sideMat = wallMat.clone(); sideMat.map = blockTex.clone(); sideMat.map.repeat.set(4, 2.5); sideMat.map.needsUpdate = true;
+[-12.5, 12.5].forEach(x => { const s = new THREE.Mesh(new THREE.PlaneGeometry(26, 10), sideMat); s.position.set(x, 4.1, 5); s.rotation.y = x < 0 ? Math.PI / 2 : -Math.PI / 2; scene.add(s); });
+// gray baseboard
+const base = new THREE.Mesh(new THREE.BoxGeometry(40, 0.45, 0.05), new THREE.MeshStandardMaterial({ color:'#6f6a64', roughness:0.8 }));
+base.position.set(0, -0.68, -7.97); scene.add(base);
+// ceiling with tube lights
+const ceil = new THREE.Mesh(new THREE.PlaneGeometry(40, 30), new THREE.MeshStandardMaterial({ color:'#efede8', roughness:1 }));
+ceil.rotation.x = Math.PI / 2; ceil.position.set(0, 9.1, 5); scene.add(ceil);
+const tubeMat = new THREE.MeshStandardMaterial({ color:'#ffffff', emissive:new THREE.Color('#f4f8ff'), emissiveIntensity:1.6 });
+const housing = new THREE.MeshStandardMaterial({ color:'#d9d7d2', roughness:0.6, metalness:0.2 });
+[-6, 0, 6].forEach(x => [-4, 2.5, 9].forEach(z => {
+  const h = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.12, 4.2), housing); h.position.set(x, 9.02, z); scene.add(h);
+  [-0.16, 0.16].forEach(o => { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 4, 10), tubeMat); t.rotation.x = Math.PI / 2; t.position.set(x + o, 8.92, z); scene.add(t); });
+}));
+const ceilLight = new THREE.DirectionalLight('#f3f6ff', 1.1); ceilLight.position.set(0.5, 12, 3); scene.add(ceilLight);
+
+// big factory windows on the back wall: their color tells the time of day
+const glassMat = new THREE.MeshBasicMaterial({ color:CHAPTERS[0].win });
+const frameMat = new THREE.MeshStandardMaterial({ color:'#3c4146', roughness:0.6, metalness:0.3 });
+const winGroup = new THREE.Group(); scene.add(winGroup);
+[[-6.6, 4.9], [-1.4, 4.9]].forEach(([x, y]) => {
+  const W = 4.6, H = 3.8, g = new THREE.Group(); g.position.set(x, y, -7.95); winGroup.add(g);
+  g.add(new THREE.Mesh(new THREE.PlaneGeometry(W, H), glassMat));
+  for (let i = 0; i <= 4; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.07, H + 0.1, 0.1), frameMat); b.position.set(-W / 2 + i * W / 4, 0, 0.05); g.add(b); }
+  for (let j = 0; j <= 3; j++) { const b = new THREE.Mesh(new THREE.BoxGeometry(W + 0.1, 0.07, 0.1), frameMat); b.position.set(0, -H / 2 + j * H / 3, 0.05); g.add(b); }
+  const sill = new THREE.Mesh(new THREE.BoxGeometry(W + 0.4, 0.1, 0.35), new THREE.MeshStandardMaterial({ color:'#cfcac2', roughness:0.8 }));
+  sill.position.set(0, -H / 2 - 0.08, 0.15); g.add(sill);
+});
+
+// a cork board above the shelf, pinned with class handouts and sketches
+const cork = new THREE.Mesh(new THREE.BoxGeometry(4.8, 2.0, 0.08), new THREE.MeshStandardMaterial({ color:'#b98c5e', roughness:1 }));
+cork.position.set(5.6, 6.1, -7.94); scene.add(cork);
+[['#f5f1e8', -1.6, 0.25, 0.9, 1.15, 0.04], ['#f2e3a6', -0.4, 0.4, 0.75, 0.75, -0.06], ['#f5f1e8', 0.75, 0.1, 1.0, 1.3, 0.03], ['#cfe1d6', 1.85, 0.35, 0.7, 0.85, -0.05], ['#f6d2c4', -1.0, -0.55, 0.7, 0.6, 0.08]]
+  .forEach(([c, x, y, w, h, r]) => {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ color:c, roughness:0.9 }));
+    p.position.set(5.6 + x, 6.1 + y, -7.89); p.rotation.z = r; scene.add(p);
+    for (let l = 0; l < 4; l++) { const ln = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.7, 0.03), new THREE.MeshBasicMaterial({ color:'#9b948a' })); ln.position.set(-w * 0.05, h * 0.3 - l * h * 0.17, 0.003); p.add(ln); }
+  });
+
+// wedging table under the windows, with bagged clay
+const tableTop = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.22, 1.7), new THREE.MeshStandardMaterial({ color:'#d8cdbb', roughness:1 }));
+tableTop.position.set(-6.4, 0.95, -6.9); tableTop.castShadow = tableTop.receiveShadow = true; scene.add(tableTop);
+[[-2.05, -0.7], [2.05, -0.7], [-2.05, 0.7], [2.05, 0.7]].forEach(([x, z]) => {
+  const leg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.75, 0.16), new THREE.MeshStandardMaterial({ color:'#6d5844', roughness:0.9 }));
+  leg.position.set(-6.4 + x, -0.02, -6.9 + z); scene.add(leg);
+});
+const bagMat = new THREE.MeshStandardMaterial({ color:'#5e6a74', roughness:0.35, metalness:0.05 });
+[[-7.8, 0.06], [-7.0, -0.12]].forEach(([x, r]) => { const b = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.42, 0.55), bagMat); b.position.set(x, 1.27, -6.95); b.rotation.y = r; b.castShadow = true; scene.add(b); });
+const lumpMat = new THREE.MeshStandardMaterial({ color:'#8a5038', roughness:0.9 });
+[[-5.6, 0.32], [-5.0, 0.24], [-5.35, 0.2]].forEach(([x, s], i) => { const l = new THREE.Mesh(new THREE.SphereGeometry(s, 18, 12), lumpMat); l.scale.y = 0.8; l.position.set(x, 1.06 + s * 0.7, -6.7 - i * 0.25); l.castShadow = true; scene.add(l); });
+
+// other students' wheels, stools and slip buckets
+const greyBody = new THREE.MeshStandardMaterial({ color:'#d6d1c9', roughness:0.6 });
+const stoolMat = new THREE.MeshStandardMaterial({ color:'#3e4449', roughness:0.6, metalness:0.4 });
+const bucketMat = new THREE.MeshStandardMaterial({ color:'#e9edf0', roughness:0.5 });
+const slipMat = new THREE.MeshStandardMaterial({ color:'#7b5644', roughness:0.25 });
+const otherPot = new THREE.MeshStandardMaterial({ color:'#9a6047', roughness:0.8 });
+function station(x, z, rot, potShape) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; g.scale.setScalar(0.66); scene.add(g);
+  const b = new THREE.Mesh(new THREE.CylinderGeometry(2.9, 3.1, 0.75, 48), greyBody); b.position.y = -0.52 / 0.66 + 0.18; b.castShadow = b.receiveShadow = true; g.add(b);
+  const p = new THREE.Mesh(new THREE.TorusGeometry(2.75, 0.12, 10, 60), new THREE.MeshStandardMaterial({ color:'#b9a89a', roughness:0.6 })); p.rotation.x = Math.PI / 2; p.position.y = 0.05; g.add(p);
+  const hd = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, 0.16, 48), metal); hd.position.y = 0.02; g.add(hd);
+  if (potShape) { const m = new THREE.Mesh(potGeometry(potShape[0], potShape[1], 0, 0, 1), otherPot); m.position.y = 0.1; m.castShadow = true; g.add(m); }
+  const st = new THREE.Group(); st.position.set(0, 0, 4.2); g.add(st);
+  const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.18, 24), new THREE.MeshStandardMaterial({ color:'#2f3337', roughness:0.5 })); seat.position.y = 1.0; st.add(seat);
+  [0, 1, 2, 3].forEach(i => { const a = i * Math.PI / 2 + 0.4, leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.2, 8), stoolMat); leg.position.set(Math.cos(a) * 0.6, -0.1, Math.sin(a) * 0.6); leg.rotation.set(Math.sin(a) * 0.12, 0, -Math.cos(a) * 0.12); st.add(leg); });
+  const bk = new THREE.Group(); bk.position.set(3.4, -0.55, 1.2); g.add(bk);
+  const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.62, 1.4, 24, 1, true), bucketMat); bucket.material.side = THREE.DoubleSide; bk.add(bucket);
+  const slip = new THREE.Mesh(new THREE.CircleGeometry(0.72, 24), slipMat); slip.rotation.x = -Math.PI / 2; slip.position.y = 0.45; bk.add(slip);
+  return g;
+}
+station(-3.6, -4.2, 0.5, [0.55, 0.6]);
+station(8.4, -1.6, -0.7, [0.35, -0.6]);
+// a sink on the right wall
+const sink = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.0, 2.6), new THREE.MeshStandardMaterial({ color:'#c9ccce', metalness:0.6, roughness:0.35 }));
+sink.position.set(11.6, 0.6, 3.5); scene.add(sink);
+
 // ------------------------------------------------------------
 // 6. Kiln result: what makes a foot crack
 // ------------------------------------------------------------
@@ -1552,10 +1684,11 @@ function chan(type, freq, q) {
 function startAudio() {
   if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
   ac = new (window.AudioContext || window.webkitAudioContext)();
-  const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 40;
-  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 220;
+  const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.value = 30;
+  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 140;
   const g = ac.createGain(); g.gain.value = 0; o.connect(lp).connect(g).connect(ac.destination); o.start();
   chans.motor = { g, o };
+  chans.whir = chan('bandpass', 240, 0.7);
   chans.wet = chan('bandpass', 700, 1.2);
   chans.scrape = chan('bandpass', 2600, 3);
   chans.pour = chan('bandpass', 1300, 2.5);
@@ -1563,16 +1696,8 @@ function startAudio() {
   chans.sponge = chan('bandpass', 450, 1.5);
   chans.trim = chan('highpass', 3500, 1);
   chans.rain = chan('bandpass', 5200, 0.4);         // evening rain on the window
-  const amb = ac.createGain(); amb.gain.value = 0; amb.connect(ac.destination);
-  amb.gain.setTargetAtTime(0.035, ac.currentTime, 2);
-  [110, 164.8, 220.5].forEach((fq, i) => {
-    const o2 = ac.createOscillator(); o2.type = 'sine'; o2.frequency.value = fq;
-    const g2 = ac.createGain(); g2.gain.value = 0.5 / (i + 1);
-    const lfo = ac.createOscillator(); lfo.frequency.value = 0.05 + i * 0.03;
-    const lg = ac.createGain(); lg.gain.value = 0.25 / (i + 1); lfo.connect(lg).connect(g2.gain); lfo.start();
-    o2.connect(g2).connect(amb); o2.start();
-  });
-  const room = chan('lowpass', 300, 0.5); room.g.gain.value = 0.02;
+  startMusic();
+  const room = chan('lowpass', 260, 0.5); room.g.gain.value = 0.012;   // quiet room tone
 }
 function tone(f, dur, vol, type = 'triangle', at = 0) {
   if (!ac) return;
@@ -1614,6 +1739,66 @@ function crackle() {
   const g = ac.createGain(), t = ac.currentTime; g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
   b.connect(g).connect(ac.destination); b.start(t, Math.random()); b.stop(t + 0.06);
 }
+
+
+// background music: slow, soft keys in a little room reverb, made in the browser
+let music = null, musicOn = true;
+try { musicOn = localStorage.getItem('ppw-music') !== 'off'; } catch (e) {}
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+const PROG = [[41, [57, 60, 64, 67]], [40, [55, 59, 62, 64]], [45, [57, 60, 64, 67]], [38, [57, 60, 62, 65]]]; // Fmaj7, Em7, Am7, Dm7
+const PENTA = [69, 72, 74, 76, 79, 81, 84];
+function makeReverb(sec) {
+  const len = Math.floor(ac.sampleRate * sec), b = ac.createBuffer(2, len, ac.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8); }
+  const cv = ac.createConvolver(); cv.buffer = b; return cv;
+}
+function keyNote(m, t, vel, dur) {
+  const f = mtof(m), o1 = ac.createOscillator(), o2 = ac.createOscillator(), g2 = ac.createGain(), g = ac.createGain(), lp = ac.createBiquadFilter();
+  o1.type = 'sine'; o1.frequency.value = f; o2.type = 'triangle'; o2.frequency.value = f * 2; g2.gain.value = 0.12;
+  lp.type = 'lowpass'; lp.frequency.value = 1700;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vel, t + 0.012);
+  g.gain.exponentialRampToValueAtTime(vel * 0.35, t + 0.5); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o1.connect(g); o2.connect(g2).connect(g); g.connect(lp).connect(music.bus);
+  o1.start(t); o2.start(t); o1.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+}
+function bassNote(m, t, dur) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = 'sine'; o.frequency.value = mtof(m);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.15); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(music.bus); o.start(t); o.stop(t + dur + 0.05);
+}
+function playBar(t) {
+  const beat = 60 / 64, [bass, chord] = PROG[music.i % PROG.length];
+  bassNote(bass, t, beat * 3.8);
+  chord.forEach((m, i) => keyNote(m, t + i * 0.07, 0.03, beat * 3.6));
+  for (let j = 1; j < 8; j++) {
+    if (Math.random() > 0.3) continue;
+    music.mel = clamp(music.mel + Math.round((Math.random() - 0.5) * 3), 0, PENTA.length - 1);
+    keyNote(PENTA[music.mel], t + j * beat / 2 + Math.random() * 0.03, 0.026 + Math.random() * 0.012, 1.8);
+  }
+}
+function startMusic() {
+  const master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
+  const bus = ac.createGain(), rev = makeReverb(3.2), wet = ac.createGain(); wet.gain.value = 0.55;
+  bus.connect(master); bus.connect(rev).connect(wet).connect(master);
+  music = { master, bus, next:ac.currentTime + 0.4, i:0, mel:3 };
+  setMusicLevel();
+  setInterval(() => { while (music.next < ac.currentTime + 1) { playBar(music.next); music.next += 4 * 60 / 64; music.i++; } }, 250);
+}
+function setMusicLevel() {
+  if (!music) return;
+  const night = S.chapter === 3 ? 0.55 : 1;
+  music.master.gain.setTargetAtTime(musicOn ? 0.9 * night : 0, ac.currentTime, 0.6);
+}
+const musicBtn = document.getElementById('musicBtn');
+function paintMusicBtn() { musicBtn.textContent = musicOn ? 'Music on' : 'Music off'; musicBtn.classList.toggle('on', musicOn); }
+paintMusicBtn();
+musicBtn.addEventListener('click', () => {
+  startAudio(); musicOn = !musicOn; paintMusicBtn(); setMusicLevel();
+  try { localStorage.setItem('ppw-music', musicOn ? 'on' : 'off'); } catch (e) {}
+});
+const keysBtn = document.getElementById('keysBtn');
+keysBtn.addEventListener('click', () => { const o = document.getElementById('keys').classList.toggle('open'); keysBtn.classList.toggle('on', o); });
 
 // ------------------------------------------------------------
 // 8. Camera + markers (js-aruco, same as week 3)
@@ -1716,13 +1901,14 @@ function goChapter(n) {
   document.getElementById('chTime').textContent = c.time;
   document.getElementById('chTitle').textContent = c.title;
   document.getElementById('chLine').textContent = c.line;
+  chEl.classList.toggle('night', n === 3);
   chEl.classList.add('on');
 }
 function chapterTick(dt) {
   if (transT > 50) return;
   transT += dt;
   if (pendingChapter >= 0 && transT > 0.9) {      // switch while the card covers the screen
-    S.chapter = pendingChapter; pendingChapter = -1;
+    S.chapter = pendingChapter; pendingChapter = -1; setMusicLevel();
     S.speed = 0; lastKey = ''; paintGlaze();
     if (S.chapter === 3) { kilnSlot.add(clay); clay.position.set(0, 0, 0); clay.rotation.set(0, 0, 0); clay.scale.setScalar(0.6); kilnSlot.rotation.y = 0; }
     if (S.chapter === 4) { S.revealT = 0; }
@@ -1829,8 +2015,9 @@ function step(dt, now, rawDt) {
   updateSteps();
 
   if (ac) {
-    chans.motor.o.frequency.setTargetAtTime(35 + S.speed * 70, ac.currentTime, 0.1);
-    setLevel(chans.motor, S.speed * 0.06);
+    chans.motor.o.frequency.setTargetAtTime(28 + S.speed * 38, ac.currentTime, 0.1);
+    setLevel(chans.motor, S.speed * 0.014);
+    setLevel(chans.whir, S.speed * 0.012);
     setLevel(chans.wet, use.hands > 0 && canPull ? 0.22 : 0);
     setLevel(chans.scrape, use.ribT !== null && canRib ? 0.1 : 0);
     setLevel(chans.sponge, use.sponge && canSponge && S.sponge < 1 ? 0.2 : 0);
@@ -1914,9 +2101,9 @@ function updateSteps() {
   stepEls.forEach(li => {
     const k = li.dataset.s;
     li.classList.toggle('done', !!done[k]); li.classList.toggle('now', k === now);
-    li.classList.toggle('active', !!active[k]); li.classList.toggle('skip', skipped(k));
+    li.classList.toggle('active', !!active[k]); li.classList.toggle('skip', skipped(k)); li.classList.toggle('inch', STEP_CH[k] === S.chapter);
   });
-  chEls.forEach(li => li.classList.toggle('cur', +li.dataset.c === S.chapter));
+  chEls.forEach(li => { li.classList.toggle('cur', +li.dataset.c === S.chapter); li.classList.toggle('past', +li.dataset.c < S.chapter); });
 }
 
 // ------------------------------------------------------------
@@ -1939,7 +2126,8 @@ function frame(now) {
   winLight.color.lerp(tmpC.set(C.win), k); winLight.intensity = lerp(winLight.intensity, C.winI * 0.9, k);
   key.color.lerp(tmpC.set(C.key), k); key.intensity = lerp(key.intensity, C.keyI, k);
   hemi.color.lerp(tmpC.set(C.hemi), k);
-  wallMat.color.lerp(tmpC.set(C.bg).offsetHSL(0, 0, 0.12), k);
+  wallMat.color.lerp(tmpC.set(C.wall), k); sideMat.color.copy(wallMat.color);
+  ceilLight.intensity = lerp(ceilLight.intensity, C.fluo * 1.1, k); tubeMat.emissiveIntensity = lerp(tubeMat.emissiveIntensity, C.fluo * 1.6, k);
 
   spin += S.speed * dt * 9; wheel.rotation.y = spin;
   if (S.clay) rebuildClay();
