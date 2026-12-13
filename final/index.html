@@ -133,7 +133,7 @@ body.shelfing #title,body.shelfing #dock,body.shelfing #keys,body.shelfing #cam,
   <ol id="steps">
     <li class="ch" data-c="0">9:00 AM · Throwing</li>
     <li data-s="clay"><span class="dot"></span>Clay<small>drop</small></li>
-    <li data-s="hands"><span class="dot"></span>Your hands<small>lift</small></li>
+    <li data-s="hands"><span class="dot"></span>Hands<small>lift</small></li>
     <li data-s="sponge" class="opt"><span class="dot"></span>Sponge<small>press</small></li>
     <li data-s="rib" class="opt"><span class="dot"></span>Rib<small>tilt</small></li>
     <li data-s="wire"><span class="dot"></span>Wire<small>cut off</small></li>
@@ -1842,7 +1842,7 @@ document.getElementById('startCam').addEventListener('click', e => {
   e.target.disabled = true; e.target.textContent = 'Starting...';
   navigator.mediaDevices.getUserMedia({ video:{ width:640, height:480 } }).then(stream => {
     video.srcObject = stream;
-    video.onloadedmetadata = () => { video.play(); camOn = true; document.getElementById('ph').style.display = 'none'; e.target.textContent = 'Camera is on'; startHands(); };
+    video.onloadedmetadata = () => { video.play(); camOn = true; document.getElementById('ph').style.display = 'none'; e.target.textContent = 'Camera is on'; };
   }).catch(() => { e.target.textContent = 'No camera, use the keys'; });
 });
 
@@ -1858,7 +1858,7 @@ function useStream(stream, source) {
   video.onloadedmetadata = () => {
     const w = video.videoWidth || 640, h = video.videoHeight || 480;
     if (source === 'phone') { vc.width = 640; vc.height = Math.round(640 * h / w); } else { vc.width = 320; vc.height = 240; }
-    video.play().catch(() => {}); camOn = true; document.getElementById('ph').style.display = 'none'; startHands();
+    video.play().catch(() => {}); camOn = true; document.getElementById('ph').style.display = 'none';
   };
 }
 document.getElementById('phoneBtn').addEventListener('click', () => {
@@ -1899,65 +1899,6 @@ setInterval(() => {
   if (phoneConn && phoneConn.open) phoneConn.send({ seen:document.getElementById('seen').textContent, hint });
 }, 400);
 
-
-// ---- your own hands: MediaPipe finds up to two hands in the camera picture.
-// ---- Cup them around the clay to center it, lift them to pull the walls up (each lift is one pull),
-// ---- and bring them closer or further apart to narrow or open the pot, like hands on real clay.
-const HAND = { lm:null, ready:false, loading:false, failed:false, lastT:0, res:null, seenAt:0, base:null, liftE:0, prevLift:0, sepE:null, motion:0, n:0 };
-const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
-async function startHands() {
-  if (HAND.loading || HAND.ready || /[?&]cover\b/.test(location.search)) return;
-  HAND.loading = true;
-  try {
-    const { FilesetResolver, HandLandmarker } = await import(MP + '/vision_bundle.mjs');
-    const files = await FilesetResolver.forVisionTasks(MP + '/wasm');
-    const make = delegate => HandLandmarker.createFromOptions(files, {
-      baseOptions:{ modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate },
-      runningMode:'VIDEO', numHands:2, minHandDetectionConfidence:0.5, minHandPresenceConfidence:0.5, minTrackingConfidence:0.5 });
-    HAND.lm = await make('GPU').catch(() => make('CPU'));
-    HAND.ready = true;
-  } catch (e) { HAND.failed = true; }
-  HAND.loading = false;
-}
-const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
-function readHands(now) {
-  const out = { n:0, lift:0, squeeze:0, cup:false };
-  if (!HAND.ready || !camOn || video.readyState < 2) return out;
-  const t = performance.now();
-  if (t - HAND.lastT > 45) { HAND.lastT = t; try { HAND.res = HAND.lm.detectForVideo(video, t); } catch (e) {} }
-  const hands = (HAND.res && HAND.res.landmarks) || [];
-  // draw the hands on the camera preview
-  vx.lineWidth = 2; vx.strokeStyle = 'rgba(159,211,180,.95)'; vx.fillStyle = '#9fd3b4';
-  hands.forEach(lm => {
-    vx.beginPath(); BONES.forEach(([a, b]) => { vx.moveTo(lm[a].x * vc.width, lm[a].y * vc.height); vx.lineTo(lm[b].x * vc.width, lm[b].y * vc.height); }); vx.stroke();
-    lm.forEach(p => { vx.beginPath(); vx.arc(p.x * vc.width, p.y * vc.height, 2, 0, 7); vx.fill(); });
-  });
-  out.n = hands.length; HAND.n = hands.length;
-  if (!hands.length) { if (now - HAND.seenAt > 700) { HAND.base = null; HAND.sepE = null; HAND.liftE = 0; } HAND.motion *= 0.9; return out; }
-  HAND.seenAt = now;
-  const asp = (video.videoWidth || 4) / (video.videoHeight || 3);
-  const info = hands.map(lm => {
-    const c = [0, 5, 9, 13, 17].reduce((a, i) => ({ x:a.x + lm[i].x / 5, y:a.y + lm[i].y / 5 }), { x:0, y:0 });
-    return { x:c.x * asp, y:c.y, s:Math.hypot((lm[0].x - lm[9].x) * asp, lm[0].y - lm[9].y) };
-  });
-  const s = info.reduce((a, h) => a + h.s, 0) / info.length, y = info.reduce((a, h) => a + h.y, 0) / info.length;
-  if (!HAND.base) { HAND.base = { s, y }; HAND.liftE = 0; HAND.prevLift = 0; }
-  // lifting: toward a top-down phone the hands look bigger; in front of a laptop they also move up the picture
-  let lift = (s / HAND.base.s - 1) / 0.5;
-  if (camSource !== 'phone') lift = Math.max(lift, (HAND.base.y - y) / 0.3);
-  HAND.liftE = lerp(HAND.liftE, lift, 0.35);
-  const d = HAND.liftE - HAND.prevLift; HAND.prevLift = HAND.liftE;
-  if (d > 0.004) out.lift = d;                                   // only upward motion pulls; lowering the hands starts the next pull
-  HAND.motion = lerp(HAND.motion, Math.min(1, Math.abs(d) * 25), 0.3);
-  if (info.length === 2) {
-    const sep = Math.hypot(info[0].x - info[1].x, info[0].y - info[1].y) / s;
-    out.cup = sep < 3.4;                                         // both hands close around the clay
-    if (HAND.sepE === null) HAND.sepE = sep;
-    const ns = lerp(HAND.sepE, sep, 0.3), dd = ns - HAND.sepE; HAND.sepE = ns;
-    if (Math.abs(dd) > 0.015) out.squeeze = dd * 0.32;           // closer narrows, apart opens it out
-  }
-  return out;
-}
 
 const angleOf = m => Math.atan2(m.corners[1].y - m.corners[0].y, m.corners[1].x - m.corners[0].x);
 const sizeOf = m => { let s = 0; for (let i = 0; i < 4; i++) { const a = m.corners[i], b = m.corners[(i + 1) % 4]; s += Math.hypot(a.x - b.x, a.y - b.y); } return s / 4; };
@@ -2083,11 +2024,10 @@ let hint = '';
 function say(t) { if (t !== hint) { hint = t; if (t) hintEl.textContent = t; hintEl.style.opacity = t ? 1 : 0; } }
 
 function step(dt, now, rawDt) {
-  const cam = readCamera(now), keys = readKeys(dt), hd = readHands(now);
+  const cam = readCamera(now), keys = readKeys(dt);
   const c = cam || emptyUse();
   Object.assign(use, {
-    clayOff:c.clayOff, clay:c.clay || keys.clay, wheel:Math.max(c.wheel, keys.wheel), hands:Math.max(c.hands, keys.hands, hd.n ? 0.0001 : 0),
-    realHands:hd.n, handLift:hd.lift, handSqueeze:hd.squeeze, cup:hd.cup,
+    clayOff:c.clayOff, clay:c.clay || keys.clay, wheel:Math.max(c.wheel, keys.wheel), hands:Math.max(c.hands, keys.hands),
     ribT:keys.ribT ?? c.ribT, glaze:keys.glaze || c.glaze, kiln:c.kiln || keys.kiln,
     sponge:c.sponge || keys.sponge, wire:c.wire || keys.wire, trim:c.trim || keys.trim, stamp:c.stamp || keys.stamp, shelf:c.shelf || keys.shelf,
   });
@@ -2101,23 +2041,22 @@ function step(dt, now, rawDt) {
   const wheelOk = free && (ch === 0 || ch === 1);
   if (wheelOk && (ch === 0 ? S.clay && S.drop >= 1 : S.flip >= 1)) S.motor = true;   // no wheel card: the wheel starts by itself once the clay is on
   S.speed = clamp(S.speed + (S.motor ? dt * 1.2 : -dt * 0.6), 0, 1);
-  if (ch === 0 && S.clay && S.speed > 0.25) S.center = Math.min(1, S.center + dt * 0.45 * S.speed * (use.cup ? 2.5 : 1));   // cupped hands center it faster
+  if (ch === 0 && S.clay && S.speed > 0.25) S.center = Math.min(1, S.center + dt * 0.45 * S.speed);
 
   // throwing (morning)
   const throwing = free && ch === 0 && S.clay;
   const canPull = throwing && S.center > 0.6 && S.speed > 0.2;
   if (use.hands > 0 && canPull) S.pull = Math.min(1, Math.max(S.pull, Math.min(use.hands, S.pull + dt * 0.35)));
-  if (use.handLift > 0 && canPull) S.pull = Math.min(1, S.pull + use.handLift * 0.55);   // each upward pass of your hands raises the walls
   if (S.pull > 0.3) S.shaped = true;
   const canSponge = throwing && S.center >= 0.6 && S.speed > 0.1;
   if (use.sponge && canSponge) S.sponge = Math.min(1, S.sponge + dt * 0.5);
   const canRib = throwing && S.shaped && S.speed > 0.1;
   if (use.ribT !== null && canRib && Math.abs(use.ribT) > 0.15) S.flareT = clamp(S.flareT + use.ribT * dt * 0.75, -1, 2);
-  if (use.handSqueeze && canRib) S.flareT = clamp(S.flareT + use.handSqueeze, -1, 2);   // hands closer narrow it, apart open it
   S.flare = lerp(S.flare, S.flareT, Math.min(1, dt * 1.8));
   const canCut = throwing && S.shaped;
-  if (use.wire && canCut) {
-    S.cutP = Math.min(1, S.cutP + dt / 1.3);
+  const wiring = use.wire || (ch === 0 && use.trim);   // ID 20 and 21 look alike to a webcam; no trimming before the cut
+  if (wiring && canCut) {
+    S.cutP = Math.min(1, S.cutP + rawDt / 1.0);          // real seconds, so a slow frame rate doesn't stretch the cut
     if (S.cutP >= 1 && !S.cut) { S.cut = true; blip(784); goChapter(1); }
   }
 
@@ -2166,7 +2105,7 @@ function step(dt, now, rawDt) {
     chans.motor.o.frequency.setTargetAtTime(28 + S.speed * 38, ac.currentTime, 0.1);
     setLevel(chans.motor, S.speed * 0.014);
     setLevel(chans.whir, S.speed * 0.012);
-    setLevel(chans.wet, use.hands > 0 && canPull ? (use.realHands ? 0.06 + HAND.motion * 0.2 : 0.22) : 0);
+    setLevel(chans.wet, use.hands > 0 && canPull ? 0.22 : 0);
     setLevel(chans.scrape, use.ribT !== null && canRib ? 0.1 : 0);
     setLevel(chans.sponge, use.sponge && canSponge && S.sponge < 1 ? 0.2 : 0);
     setLevel(chans.trim, use.trim && canTrim && S.trim < 1 ? 0.05 : 0);
@@ -2205,7 +2144,8 @@ function sayHint(ch, can) {
   if (ch === 0) {
     if (!S.clay && use.clayOff) return say('Move the clay onto the wheel base');
     if (!S.clay) return say(use.wheel || use.hands || use.glaze || use.kiln ? 'Put the clay on the wheel first' : 'Drop the clay card on the wheel base');
-    if (use.glaze || use.kiln || use.trim || use.stamp) return say('Still wet. Finish throwing, then cut the pot off with the wire');
+    if (use.trim && S.shaped) use.wire = true;
+    if (use.glaze || use.kiln || use.stamp || (use.trim && !S.shaped)) return say('Still wet. Finish throwing, then cut the pot off with the wire');
     if (use.ribT !== null && !can.canRib) return say(!S.shaped ? 'Pull the walls up with the hands first, then use the rib' : 'Wait for the wheel to get up to speed, then use the rib');
     if (use.hands > 0 && !can.canPull) return say(S.center < 0.6 ? 'The clay is still centering. One moment' : 'Wait for the wheel to get up to speed');
     if (use.ribT !== null && can.canRib) return say(use.ribT > 0.15 ? (S.flareT >= 2 ? 'As wide as it goes. A flat plate' : S.flareT > 1.2 ? 'Opening it out into a plate...' : 'Widening the rim. Keep going for a wide plate') : use.ribT < -0.15 ? (S.flareT <= -1 ? 'As narrow as it goes' : 'Narrowing the neck...') : 'Tilt the rib left to narrow, right to widen');
@@ -2213,10 +2153,9 @@ function sayHint(ch, can) {
     if (use.sponge) return say(S.sponge < 1 ? 'Pressing the floor down so it won\'t crack later' : 'The floor is compressed');
     if (use.wire && !S.shaped) return say('Throw the pot first, then cut it off');
     if (use.wire) return say('Pulling the wire under the pot...');
-    if (S.center < 0.6) return say(use.cup ? 'Centering with your hands...' : HAND.ready ? 'Cup both hands around the clay to center it' : 'The wheel is running. The clay is centering...');
-    if (!S.shaped) return say(HAND.ready ? (use.realHands ? (S.pull > 0.05 ? 'Lower your hands and lift again, one pull at a time' : 'Lift your hands slowly to pull the walls up') : 'Put your hands around the clay and lift them slowly') : use.hands ? 'Keep lifting slowly' : HAND.loading ? 'Getting hand tracking ready...' : 'Hold the hands card and lift it toward the camera');
-    if (use.realHands === 2 && can.canRib && Math.abs(use.handSqueeze) > 0) return say(use.handSqueeze < 0 ? 'Hands closer, the neck narrows' : 'Hands apart, the pot opens out');
-    return say(HAND.ready ? 'Lift again for taller walls, move your hands closer or apart, or cut it off with the wire' : 'Press the floor with the sponge, shape the rim with the rib, or cut it off with the wire');
+    if (S.center < 0.6) return say('The wheel is running. The clay is centering...');
+    if (!S.shaped) return say(use.hands ? 'Keep lifting slowly' : 'Hold the hands card and lift it toward the camera');
+    return say('Press the floor with the sponge, shape the rim with the rib, or cut it off with the wire');
   }
   if (ch === 1) {
     if (use.trim && !can.canTrim) return say('Wait for the wheel to start, then trim the foot');
@@ -2297,9 +2236,7 @@ function frame(now) {
   const fade = (mat, on, r = 8) => { mat.opacity = lerp(mat.opacity, on ? 1 : 0, dt * r); };
 
   skin.opacity = lerp(skin.opacity, use.hands > 0 && (can.canPull || (S.chapter === 0 && S.clay && S.center < 0.6)) ? 0.9 : 0, dt * 8);
-  // with real hands the 3D hands rise and fall with yours; with keys or the card they sit at the wall
-  const lifted = use.realHands ? clamp(0.25 + HAND.liftE * 0.6, 0.08, 0.95) : 0.62;
-  const hy = Math.max(0.4, h * lifted), hr = outerR(Math.min(hy, h * 0.95), S.pull, S.flare, 0);
+  const hy = Math.max(0.4, h * 0.62), hr = outerR(Math.min(hy, h * 0.95), S.pull, S.flare, 0);
   handL.position.set(-(hr + 0.16), hy - 0.15, 0.2); handR.position.set(hr + 0.16, hy - 0.15, 0.2);
 
   fade(ribTool.material, use.ribT !== null && can.canRib);
@@ -2308,7 +2245,7 @@ function frame(now) {
   fade(spongeMesh.material, use.sponge && can.canSponge);
   spongeMesh.position.set(Math.sin(now / 300) * 0.25, S.shaped ? 0.33 : 1.15, 0.1);
 
-  fade(wireMesh.material, use.wire && can.canCut);
+  fade(wireMesh.material, (use.wire || (S.chapter === 0 && use.trim)) && can.canCut);
   wireMesh.position.set(0, 0.03, lerp(2.3, -2.3, S.cutP));
 
   fade(trimMesh.material, use.trim && can.canTrim);
@@ -2443,7 +2380,7 @@ if (/[?&]cover\b/.test(location.search)) {
     requestAnimationFrame(tick);
   }
 }
-window.__S = S; window.__shelf = () => shelfRecs; window.__useStream = useStream; window.__HAND = HAND; window.__isMuted = () => muted;
+window.__S = S; window.__shelf = () => shelfRecs; window.__useStream = useStream; window.__isMuted = () => muted;
 </script>
 </body>
 </html>
