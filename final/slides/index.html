@@ -68,6 +68,11 @@ body.back{--dir:-1}
 .browser .bar{height:44px;display:flex;align-items:center;gap:8px;padding:0 18px;background:#EFE6D9;border-bottom:1px solid var(--line2)}
 .browser .bar i{width:12px;height:12px;border-radius:50%;background:#D8C8B6}
 .browser .bar span{margin:0 auto;font-size:16px;color:var(--mute);background:#fff;border-radius:6px;padding:4px 40px}
+.browser .bar .url{margin:0 auto;font-size:16px;color:var(--mute);background:#fff;border-radius:6px;padding:4px 40px;text-decoration:none}
+.browser .bar .url:hover{color:var(--ink)}
+.browser .bar .go{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--clay);background:#fff;transition:background .25s,color .25s}
+.browser .bar .go:hover{background:var(--clay);color:#fff}
+.browser .bar .go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tile{background:var(--card);border-radius:14px;box-shadow:0 20px 50px -18px rgba(90,55,30,.25);padding:26px;display:grid;place-items:center}
 .tile img{display:block;max-width:100%;max-height:100%}
 /* numbered points: the number sits in a circle beside each title */
@@ -156,7 +161,7 @@ body.back{--dir:-1}
 .lv li.on p{max-height:100px;opacity:1;margin-top:8px}
 </style>
 <section class="slide lv" data-part="2" data-live data-fx="live" data-steps="6">
-<div class="browser" data-in><div class="bar"><i></i><i></i><i></i><span>hyeeee.github.io/histories-of-interaction-design/final</span></div><iframe data-src="../" allow="camera; microphone; autoplay; fullscreen" title="Paper Pottery Wheel, live"></iframe></div>
+<div class="browser" data-in><div class="bar"><i></i><i></i><i></i><a class="url" href="../" target="_blank" rel="noopener">hyeeee.github.io/histories-of-interaction-design/final</a><a class="go" href="../" target="_blank" rel="noopener" title="Open the live site in a new tab" aria-label="Open the live site in a new tab"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></div><iframe data-src="../" allow="camera; microphone; autoplay; fullscreen" title="Paper Pottery Wheel, live"></iframe></div>
 <div class="side">
 <h2 class="title words">Let me show you.</h2>
 <ol data-in>
