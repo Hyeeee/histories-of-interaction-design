@@ -309,7 +309,7 @@ def page(title, sub, cards, note=''):
 PAGES = [
     page('Wheel base', 'Lay it flat in front of the webcam. Once the clay is on it, the wheel spins by itself.', [wheel_base()], 'the studio, 9 am'),
     page('Morning · Throwing', 'Drop the clay on the wheel base and the wheel starts by itself. Shape the rim with the rib.', [clay_card(), rib_card()], 'on the wheel'),
-    page('Morning · Throwing', 'Pull the walls up with your hands, and press the floor down with the sponge.', [hands_card(), sponge_card()], 'wet hands'),
+    page('Morning · Throwing', 'Pull the walls up with your hands, then shape the rim with the rib before you cut it off.', [hands_card()], 'wet hands'),
     page('Morning into afternoon', 'Cut the pot off the wheel with the wire. Once it is leather hard, it goes upside down on the wheel to trim the foot.', [wire_card(), trim_card()], 'trimming day'),
     page('Afternoon · and the morning after', 'Stamp your name on the bottom while it is upside down. After the kiln opens, look back at your shelf.', [stamp_card(), shelf_card()], 'my things'),
     page('A week later · Glazing', 'Hold a bucket over the pot to pour.', [bucket(15, 'Celadon', 'pour it', '#8fbfa6', 1), bucket(16, 'Snow white', 'pour it', '#efebe3', 2), bucket(17, 'Tenmoku', 'pour it', '#4a2a1c', 3)], 'glazing'),

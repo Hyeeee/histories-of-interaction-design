@@ -134,8 +134,7 @@ body.shelfing #title,body.shelfing #dock,body.shelfing #keys,body.shelfing #cam,
     <li class="ch" data-c="0">9:00 AM · Throwing</li>
     <li data-s="clay"><span class="dot"></span>Clay<small>drop</small></li>
     <li data-s="hands"><span class="dot"></span>Hands<small>lift</small></li>
-    <li data-s="sponge" class="opt"><span class="dot"></span>Sponge<small>press</small></li>
-    <li data-s="rib" class="opt"><span class="dot"></span>Rib<small>tilt</small></li>
+    <li data-s="rib"><span class="dot"></span>Rib<small>tilt</small></li>
     <li data-s="wire"><span class="dot"></span>Wire<small>cut off</small></li>
     <li class="ch" data-c="1">3:00 PM · Leather hard</li>
     <li data-s="trim" class="opt"><span class="dot"></span>Trimming tool<small>trim</small></li>
@@ -163,7 +162,6 @@ body.shelfing #title,body.shelfing #dock,body.shelfing #keys,body.shelfing #cam,
   <div class="grid">
     <button data-k="1">Clay<b>1</b></button>
     <button data-k="3">Hands<b>3</b></button>
-    <button data-k="s">Sponge<b>S</b></button>
     <button data-k="4">Rib narrow<b>4</b></button>
     <button data-k="5">Rib wide<b>5</b></button>
     <button data-k="c">Wire<b>C</b></button>
@@ -1642,7 +1640,6 @@ function fireResult() {
   const why = [];
   let risk = 0.14;
   if (S.trim < 1) { risk += 0.24; why.push('The foot was never trimmed, so the bottom stayed thick. Thick and thin parts shrink at different speeds.'); }
-  if (S.sponge < 1) { risk += 0.1; why.push('The floor was not pressed down with the sponge.'); }
   if (S.pull > 0.97) { risk += 0.06; why.push('The walls were pulled very tall and thin.'); }
   if (S.flare < -0.85) { risk += 0.06; why.push('The neck was pulled in very tight.'); }
   if (S.flare > 1.6) { risk += 0.06; why.push('A wide, flat plate dries unevenly across its floor.'); }
@@ -1925,7 +1922,7 @@ function readCamera(now) {
       case ID.white: out.glaze = 'white'; break;
       case ID.tenmoku: out.glaze = 'tenmoku'; break;
       case ID.kiln: out.kiln = true; break;
-      case ID.sponge: out.sponge = true; break;
+      case ID.sponge: break;   // the sponge was dropped from the day
       case ID.wire: out.wire = true; break;
       case ID.trim: out.trim = true; break;
       case ID.stamp: out.stamp = true; break;
@@ -1965,7 +1962,7 @@ function readKeys(dt) {
   if (held.has('3')) out.hands = Math.max(keyHands, S.pull + 0.0001);
   if (held.has('4')) out.ribT = -1; if (held.has('5')) out.ribT = 1;
   if (held.has('6')) out.glaze = 'celadon'; if (held.has('7')) out.glaze = 'white'; if (held.has('8')) out.glaze = 'tenmoku';
-  out.sponge = held.has('s'); out.wire = held.has('c'); out.trim = held.has('t'); out.stamp = held.has('n'); out.shelf = held.has('h');
+  out.sponge = false; out.wire = held.has('c'); out.trim = held.has('t'); out.stamp = held.has('n'); out.shelf = held.has('h');
   return out;
 }
 document.getElementById('save').addEventListener('click', () => {
@@ -2049,7 +2046,8 @@ function step(dt, now, rawDt) {
   const canRib = throwing && S.shaped && S.speed > 0.1;
   if (use.ribT !== null && canRib && Math.abs(use.ribT) > 0.15) S.flareT = clamp(S.flareT + use.ribT * dt * 0.75, -1, 2);
   S.flare = lerp(S.flare, S.flareT, Math.min(1, dt * 1.8));
-  const canCut = throwing && S.shaped;
+  const ribbed = Math.abs(S.flareT) > 0.3;
+  const canCut = throwing && S.shaped && ribbed;
   const wiring = use.wire || (ch === 0 && use.trim);   // ID 20 and 21 look alike to a webcam; no trimming before the cut
   if (wiring && canCut) {
     S.cutP = Math.min(1, S.cutP + rawDt / 1.0);          // real seconds, so a slow frame rate doesn't stretch the cut
@@ -2145,13 +2143,12 @@ function sayHint(ch, can) {
     if (use.ribT !== null && !can.canRib) return say(!S.shaped ? 'Pull the walls up with the hands first, then use the rib' : 'Wait for the wheel to get up to speed, then use the rib');
     if (use.hands > 0 && !can.canPull) return say(S.center < 0.6 ? 'The clay is still centering. One moment' : 'Wait for the wheel to get up to speed');
     if (use.ribT !== null && can.canRib) return say(use.ribT > 0.15 ? (S.flareT >= 2 ? 'As wide as it goes. A flat plate' : S.flareT > 1.2 ? 'Opening it out into a plate...' : 'Widening the rim. Keep going for a wide plate') : use.ribT < -0.15 ? (S.flareT <= -1 ? 'As narrow as it goes' : 'Narrowing the neck...') : 'Tilt the rib left to narrow, right to widen');
-    if (use.sponge && !can.canSponge) return say(S.center < 0.6 ? 'Center the clay before you press the floor' : 'Wait for the wheel to get up to speed');
-    if (use.sponge) return say(S.sponge < 1 ? 'Pressing the floor down so it won\'t crack later' : 'The floor is compressed');
     if (use.wire && !S.shaped) return say('Throw the pot first, then cut it off');
+    if (use.wire && Math.abs(S.flareT) <= 0.3) return say('Shape the rim with the rib first, then cut it off');
     if (use.wire) return say('Pulling the wire under the pot...');
     if (S.center < 0.6) return say('The wheel is running. The clay is centering...');
     if (!S.shaped) return say(use.hands ? 'Keep lifting slowly' : 'Hold the hands card and lift it toward the camera');
-    return say('Press the floor with the sponge, shape the rim with the rib, or cut it off with the wire');
+    return say(Math.abs(S.flareT) <= 0.3 ? 'Tilt the rib to shape the rim' : 'Cut it off the wheel with the wire');
   }
   if (ch === 1) {
     if (use.trim && !can.canTrim) return say('Wait for the wheel to start, then trim the foot');
@@ -2172,8 +2169,8 @@ function sayHint(ch, can) {
 }
 
 const stepEls = [...document.querySelectorAll('#steps li[data-s]')], chEls = [...document.querySelectorAll('#steps li.ch')];
-const STEP_CH = { clay:0, wheel:0, hands:0, sponge:0, rib:0, wire:0, trim:1, stamp:1, glaze:2, kiln:3, open:4 };
-const OPTIONAL = { sponge:1, rib:1, trim:1, stamp:1 };
+const STEP_CH = { clay:0, wheel:0, hands:0, rib:0, wire:0, trim:1, stamp:1, glaze:2, kiln:3, open:4 };
+const OPTIONAL = { trim:1, stamp:1 };   // the rib is required: no cutting off before the rim is shaped
 const doneBefore = {};
 function updateSteps() {
   const done = { clay:S.clay, wheel:S.center >= 0.6, hands:S.shaped, sponge:S.sponge >= 1, rib:Math.abs(S.flareT) > 0.3, wire:S.cut,

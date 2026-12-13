@@ -14,7 +14,7 @@ The app is one day in the studio, told in five parts. The light through the stud
 
 | Time | What you do | Tool cards |
 | --- | --- | --- |
-| 9:00 AM · Throwing | Drop the clay, the wheel starts by itself, pull the walls up, press the floor, shape the rim, cut it off the wheel | Clay, Hands, Sponge, Rib, Wire |
+| 9:00 AM · Throwing | Drop the clay, the wheel starts by itself, pull the walls up, shape the rim with the rib, cut it off the wheel | Clay, Hands, Rib, Wire |
 | 3:00 PM · Leather hard | The pot goes upside down on the wheel. Trim the foot ring and stamp your name on the bottom | Trimming tool, Name stamp |
 | A week later · Glazing | The pot is bisque fired. Pour a glaze | Celadon, Snow white, Tenmoku |
 | 11:00 PM · Firing | Carry the pot to the kiln, set it on the shelf, close the door and let it fire | Kiln |
@@ -27,7 +27,6 @@ As in real pottery, the order matters. You can't pull walls before the clay is c
 The thing I remember most from school is opening the kiln. You never really know what comes out. A foot can split, and it's always frustrating. So in this version, firing can crack the foot, for the same reasons it happens in a real studio:
 
 - The foot was never trimmed, so the bottom stayed thick. Thick and thin parts shrink at different speeds.
-- The floor was not pressed down with the sponge.
 - The walls were pulled very tall and thin, or the rim was pushed far out of line.
 - The kiln was opened in the middle of the firing.
 
@@ -65,7 +64,7 @@ The phone only streams its camera to the computer over WebRTC (PeerJS), and the 
 2. Open the live link in Chrome, click **Walk into the studio**, then **Start camera**.
 3. Hold the cards up to the webcam one at a time. Each marker should fill at least about 1/8 of the camera view.
 4. After the kiln opens, hold up the shelf card to see your pieces, or the clay card to start a new day.
-5. No camera? Hold the keys instead: 1 clay, 2 wheel (tap once), 3 hands, S sponge, 4/5 rib, C wire, T trim, N stamp, 6/7/8 glazes, 9 kiln, H shelf, 0 new day.
+5. No camera? Hold the keys instead: 1 clay, 2 wheel (tap once), 3 hands, 4/5 rib, C wire, T trim, N stamp, 6/7/8 glazes, 9 kiln, H shelf, 0 new day.
 
 | Card | ID | How to use it |
 | --- | --- | --- |
@@ -75,7 +74,6 @@ The phone only streams its camera to the computer over WebRTC (PeerJS), and the 
 | Rib | 14 | Tilt it left to narrow the neck, right to widen the rim. Keep it tilted right to open the pot into a wide, flat plate |
 | Celadon / Snow white / Tenmoku | 15 / 16 / 17 | Hold it over the pot |
 | Kiln | 18 | Hold it up to load the kiln and close the door. Keep it up until the firing finishes |
-| Sponge | 19 | Hold it while the wheel spins |
 | Wire | 20 | Hold it to cut the pot off |
 | Trimming tool | 21 | Hold it while the wheel spins (the pot is upside down) |
 | Name stamp | 22 | Hold it for a second to stamp the bottom |
