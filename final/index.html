@@ -133,7 +133,7 @@ body.shelfing #title,body.shelfing #dock,body.shelfing #keys,body.shelfing #cam,
   <ol id="steps">
     <li class="ch" data-c="0">9:00 AM · Throwing</li>
     <li data-s="clay"><span class="dot"></span>Clay<small>drop</small></li>
-    <li data-s="wheel"><span class="dot"></span>Wheel<small>turn</small></li>
+    <li data-s="wheel"><span class="dot"></span>Wheel<small>turn once</small></li>
     <li data-s="hands"><span class="dot"></span>Hands<small>lift</small></li>
     <li data-s="sponge" class="opt"><span class="dot"></span>Sponge<small>press</small></li>
     <li data-s="rib" class="opt"><span class="dot"></span>Rib<small>tilt</small></li>
@@ -1252,7 +1252,7 @@ const S = {};
 function freshState() {
   return {
     chapter:0, clay:false, drop:0, speed:0, center:0, pull:0, flare:0, flareT:0, shaped:false,
-    sponge:0, cut:false, cutP:0, trim:0, stamp:0, flip:0,
+    sponge:0, cut:false, cutP:0, trim:0, stamp:0, flip:0, motor:false,
     glaze:null, cover:0, from:WET.clone(),
     fire:0, fired:false, wasFiring:false, interrupts:0,
     revealT:-1, revealed:false, result:null, seed:Math.random(),
@@ -1983,7 +1983,7 @@ function chapterTick(dt) {
   transT += dt;
   if (pendingChapter >= 0 && transT > 0.9) {      // switch while the card covers the screen
     S.chapter = pendingChapter; pendingChapter = -1; setMusicLevel();
-    S.speed = 0; lastKey = ''; paintGlaze();
+    S.speed = 0; S.motor = false; lastKey = ''; paintGlaze();
     if (S.chapter === 3) { kilnSlot.add(clay); clay.position.set(0, 0, 0); clay.rotation.set(0, 0, 0); clay.scale.setScalar(0.6); kilnSlot.rotation.y = 0; }
     if (S.chapter === 4) { S.revealT = 0; }
   }
@@ -2028,7 +2028,9 @@ function step(dt, now, rawDt) {
 
   // wheel: turning the dial kicks the wheel, it slows down by itself
   const wheelOk = free && (ch === 0 || ch === 1);
-  S.speed = clamp(S.speed + (wheelOk ? use.wheel : 0) * dt * 2.2 - dt * 0.04, 0, 1);
+  // electric wheel: one turn of the dial switches the motor on, and it keeps spinning
+  if (wheelOk && use.wheel > 0.15 && (ch === 0 ? S.clay : S.flip >= 1)) S.motor = true;
+  S.speed = clamp(S.speed + (S.motor ? dt * 1.2 : -dt * 0.6), 0, 1);
   if (ch === 0 && S.clay && S.speed > 0.25) S.center = Math.min(1, S.center + dt * 0.45 * S.speed);
 
   // throwing (morning)
@@ -2132,22 +2134,22 @@ function sayHint(ch, can) {
     if (!S.clay && use.clayOff) return say('Move the clay onto the wheel base');
     if (!S.clay) return say(use.wheel || use.hands || use.glaze || use.kiln ? 'Put the clay on the wheel first' : 'Drop the clay card on the wheel base');
     if (use.glaze || use.kiln || use.trim || use.stamp) return say('Still wet. Finish throwing, then cut the pot off with the wire');
-    if (use.ribT !== null && !can.canRib) return say(!S.shaped ? 'Pull the walls up with the hands first, then use the rib' : 'The wheel stopped. Turn the wheel card (or hold 2), then use the rib');
-    if (use.hands > 0 && !can.canPull) return say(S.center < 0.6 ? 'Center the clay first: turn the wheel card (or hold 2)' : 'The wheel stopped. Turn the wheel card (or hold 2), then lift the hands');
+    if (use.ribT !== null && !can.canRib) return say(!S.shaped ? 'Pull the walls up with the hands first, then use the rib' : 'Turn the wheel card once (or press 2) to start the wheel, then use the rib');
+    if (use.hands > 0 && !can.canPull) return say(S.center < 0.6 ? 'Center the clay first: turn the wheel card once (or press 2)' : 'Wait for the wheel to get up to speed');
     if (use.ribT !== null && can.canRib) return say(use.ribT > 0.15 ? (S.flareT >= 2 ? 'As wide as it goes. A flat plate' : S.flareT > 1.2 ? 'Opening it out into a plate...' : 'Widening the rim. Keep going for a wide plate') : use.ribT < -0.15 ? (S.flareT <= -1 ? 'As narrow as it goes' : 'Narrowing the neck...') : 'Tilt the rib left to narrow, right to widen');
-    if (use.sponge && !can.canSponge) return say(S.center < 0.6 ? 'Center the clay before you press the floor' : 'Spin the wheel, then press the floor with the sponge');
+    if (use.sponge && !can.canSponge) return say(S.center < 0.6 ? 'Center the clay before you press the floor' : 'Wait for the wheel to get up to speed');
     if (use.sponge) return say(S.sponge < 1 ? 'Pressing the floor down so it won\'t crack later' : 'The floor is compressed');
     if (use.wire && !S.shaped) return say('Throw the pot first, then cut it off');
     if (use.wire) return say('Pulling the wire under the pot...');
-    if (S.center < 0.6) return say(S.speed > 0.25 ? 'Keep it spinning, the clay is centering' : 'Turn the wheel card to spin the wheel');
-    if (!S.shaped) return say(S.speed < 0.2 ? 'Spin the wheel again' : use.hands ? 'Keep lifting slowly' : 'Hold the hands card and lift it toward the camera');
+    if (S.center < 0.6) return say(S.motor ? 'The wheel is running. The clay is centering...' : 'Turn the wheel card once to start the wheel');
+    if (!S.shaped) return say(use.hands ? 'Keep lifting slowly' : 'Hold the hands card and lift it toward the camera');
     return say('Press the floor with the sponge, shape the rim with the rib, or cut it off with the wire');
   }
   if (ch === 1) {
-    if (use.trim && !can.canTrim) return say('Spin the wheel to trim the foot');
+    if (use.trim && !can.canTrim) return say('Turn the wheel card once to start the wheel, then trim the foot');
     if (use.trim) return say(S.trim < 1 ? 'Trimming the foot ring...' : 'The foot is trimmed');
     if (use.stamp) return say(S.stamp < 1 ? 'Pressing your stamp...' : 'Signed');
-    return say(S.flip < 1 ? 'Turning the pot upside down on the wheel...' : 'Spin the wheel and trim the foot, press your stamp on the bottom, or reach for a glaze');
+    return say(S.flip < 1 ? 'Turning the pot upside down on the wheel...' : (S.motor ? 'Trim the foot' : 'Turn the wheel card once to start the wheel and trim the foot') + ', press your stamp on the bottom, or reach for a glaze');
   }
   if (ch === 2) {
     if (use.glaze && S.cover < 1) return say('Pouring ' + GLAZES[use.glaze].name);

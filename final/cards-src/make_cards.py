@@ -154,7 +154,7 @@ def dial_card():
         r1, r2 = (156, 140) if i % 2 == 0 else (156, 148)
         b.append(f'<line x1="{c + r1 * math.cos(a):.1f}" y1="{c + r1 * math.sin(a):.1f}" x2="{c + r2 * math.cos(a):.1f}" y2="{c + r2 * math.sin(a):.1f}" stroke="#2c2a28" stroke-width="2.5"/>')
     b.append(f'<path d="M{c} 6 l10 16 h-20z" fill="#c0392b"/>')
-    b.append(label(12, c, c + 4, 'Wheel', 'turn it', title_above=True))
+    b.append(label(12, c, c + 4, 'Wheel', 'turn it once', title_above=True))
     return svg(W, H, ''.join(b))
 
 def hand_path(flip):
@@ -308,7 +308,7 @@ def page(title, sub, cards, note=''):
 
 PAGES = [
     page('Wheel base', 'Lay it flat in front of the webcam. Every tool works over this wheel.', [wheel_base()], 'the studio, 9 am'),
-    page('Morning · Throwing', 'Drop the clay, kick the wheel with the speed dial, and shape the rim with the rib.', [clay_card(), dial_card(), rib_card()], 'on the wheel'),
+    page('Morning · Throwing', 'Drop the clay, turn the speed dial once to start the wheel, and shape the rim with the rib.', [clay_card(), dial_card(), rib_card()], 'on the wheel'),
     page('Morning · Throwing', 'Pull the walls up with your hands, and press the floor down with the sponge.', [hands_card(), sponge_card()], 'wet hands'),
     page('Morning into afternoon', 'Cut the pot off the wheel with the wire. Once it is leather hard, it goes upside down on the wheel to trim the foot.', [wire_card(), trim_card()], 'trimming day'),
     page('Afternoon · and the morning after', 'Stamp your name on the bottom while it is upside down. After the kiln opens, look back at your shelf.', [stamp_card(), shelf_card()], 'my things'),
