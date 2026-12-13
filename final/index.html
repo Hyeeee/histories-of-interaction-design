@@ -137,8 +137,8 @@ body.shelfing #title,body.shelfing #dock,body.shelfing #keys,body.shelfing #cam,
     <li data-s="rib"><span class="dot"></span>Rib<small>tilt</small></li>
     <li data-s="wire"><span class="dot"></span>Wire<small>cut off</small></li>
     <li class="ch" data-c="1">3:00 PM · Leather hard</li>
-    <li data-s="trim" class="opt"><span class="dot"></span>Trimming tool<small>trim</small></li>
-    <li data-s="stamp" class="opt"><span class="dot"></span>Name stamp<small>press</small></li>
+    <li data-s="trim"><span class="dot"></span>Trimming tool<small>trim</small></li>
+    <li data-s="stamp"><span class="dot"></span>Name stamp<small>press</small></li>
     <li class="ch" data-c="2">A week later · Glazing</li>
     <li data-s="glaze"><span class="dot"></span>Glaze<small>pour</small></li>
     <li class="ch" data-c="3">11:00 PM · Firing</li>
@@ -1235,7 +1235,7 @@ const CHAPTERS = [
     bg:'#d6bfa3', win:'#ffc27a', winI:1.2, key:'#ffc993', keyI:110, hemi:'#ffe0bd', fluo:0.55, wall:'#ffe7cc' },
   { time:'A week later · 7:00 PM', title:'Bisque fired', line:'It came out of the first firing pale and dry. Pick a glaze and pour.',
     bg:'#2b2e35', win:'#1f2c45', winI:0.6, key:'#eef3ff', keyI:100, hemi:'#dfe6f2', fluo:1, wall:'#eef1f6' },
-  { time:'11:00 PM', title:'Loading the kiln', line:'Carry the pot to the kiln, set it on the shelf and close the door. It fires through the night.',
+  { time:'11:00 PM', title:'Loading the kiln', line:'The pot is on the kiln shelf. Hold up the kiln card to close the door. It fires through the night.',
     bg:'#141011', win:'#0b1020', winI:0.35, key:'#ffb37d', keyI:55, hemi:'#5a3a2a', fluo:0.08, wall:'#8a7f78' },
   { time:'Next morning · 8:00 AM', title:'Opening the kiln', line:'Still warm. You never really know what comes out until you open the door.',
     bg:'#d2d0cc', win:'#e3ecf6', winI:1.0, key:'#f6f8ff', keyI:105, hemi:'#eef1f5', fluo:1, wall:'#ffffff' },
@@ -2060,8 +2060,13 @@ function step(dt, now, rawDt) {
   const canStamp = free && ch === 1 && S.flip >= 1;
   if (use.stamp && canStamp && S.stamp < 1) { S.stamp = Math.min(1, S.stamp + dt / 1.0); if (S.stamp >= 1) { thud(); placeStamp(); } }
 
-  // glaze: reaching for a bottle after the pot is cut means a week has passed (bisque)
-  if (free && use.glaze && S.cut && ch === 1) goChapter(2);
+  // a part is over once its must-do steps are done: move on to the next part by itself
+  //   3 PM: foot trimmed and name stamped → a week later (glazing)
+  //   a week later: glaze fully poured → 11 PM (firing)
+  const partDone = (ch === 1 && S.trim >= 1 && S.stamp >= 1 && !use.trim && !use.stamp)
+                || (ch === 2 && S.cover >= 1 && !use.glaze);
+  S.doneT = free && partDone ? (S.doneT || 0) + dt : 0;
+  if (S.doneT > 1.2) { S.doneT = 0; goChapter(ch + 1); }
   const canGlaze = free && ch === 2;
   if (use.glaze && canGlaze) {
     if (S.glaze !== use.glaze) {
@@ -2074,7 +2079,6 @@ function step(dt, now, rawDt) {
   }
 
   // kiln: covering the pot at the end of the day starts the night firing
-  if (free && use.kiln && S.cut && (ch === 1 || ch === 2)) goChapter(3);
   const firing = free && ch === 3 && use.kiln && !S.fired;
   if (firing) {
     S.fire = Math.min(1, S.fire + dt / 6);
@@ -2154,12 +2158,12 @@ function sayHint(ch, can) {
     if (use.trim && !can.canTrim) return say('Wait for the wheel to start, then trim the foot');
     if (use.trim) return say(S.trim < 1 ? 'Trimming the foot ring...' : 'The foot is trimmed');
     if (use.stamp) return say(S.stamp < 1 ? 'Pressing your stamp...' : 'Signed');
-    return say(S.flip < 1 ? 'Turning the pot upside down on the wheel...' : 'Trim the foot' + ', press your stamp on the bottom, or reach for a glaze');
+    return say(S.flip < 1 ? 'Turning the pot upside down on the wheel...' : (S.trim < 1 && S.stamp < 1 ? 'Trim the foot and press your name stamp on the bottom' : S.trim < 1 ? 'Trim the foot' : S.stamp < 1 ? 'Press your name stamp on the bottom' : 'Done. A week later...'));
   }
   if (ch === 2) {
     if (use.glaze && S.cover < 1) return say('Pouring ' + GLAZES[use.glaze].name);
     if (!S.glaze) return say('Tip a glaze bottle over the pot');
-    return say(S.cover < 0.6 ? 'Keep pouring, or hold up the kiln card to load the kiln' : 'Hold up the kiln card to carry the pot to the kiln');
+    return say(S.cover < 1 ? 'Keep pouring until the pot is covered' : 'Glazed. Tonight it goes in the kiln...');
   }
   if (ch === 3) {
     if (can.firing) return say('Firing... ' + Math.round(S.fire * 100) + '%');
@@ -2170,11 +2174,11 @@ function sayHint(ch, can) {
 
 const stepEls = [...document.querySelectorAll('#steps li[data-s]')], chEls = [...document.querySelectorAll('#steps li.ch')];
 const STEP_CH = { clay:0, wheel:0, hands:0, rib:0, wire:0, trim:1, stamp:1, glaze:2, kiln:3, open:4 };
-const OPTIONAL = { trim:1, stamp:1 };   // the rib is required: no cutting off before the rim is shaped
+const OPTIONAL = {};   // every step is required now: each part moves on by itself once its steps are done
 const doneBefore = {};
 function updateSteps() {
   const done = { clay:S.clay, wheel:S.center >= 0.6, hands:S.shaped, sponge:S.sponge >= 1, rib:Math.abs(S.flareT) > 0.3, wire:S.cut,
-    trim:S.trim >= 1, stamp:S.stamp >= 1, glaze:S.cover > 0.6, kiln:S.fired, open:S.revealed };
+    trim:S.trim >= 1, stamp:S.stamp >= 1, glaze:S.cover >= 1, kiln:S.fired, open:S.revealed };
   const order = Object.keys(STEP_CH);
   const skipped = k => !done[k] && STEP_CH[k] < S.chapter;
   const now = order.find(k => !done[k] && !OPTIONAL[k] && !(k === 'glaze' && S.chapter > 2) && STEP_CH[k] >= S.chapter);
