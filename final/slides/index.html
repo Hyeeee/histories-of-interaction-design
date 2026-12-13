@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 // GitHub Pages caches pages for ~10 minutes. If a newer version is live, reload once on an address the cache has not seen.
-const DECK_V = '20261213135236';
+const DECK_V = '20261213140846';
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = v.trim(); if (!v || v === DECK_V) return;
   const key = 'deck-reloaded-' + v;
@@ -112,8 +112,8 @@ body.back{--dir:-1}
 .cover .meta{position:absolute;z-index:2;left:var(--p);bottom:var(--p);width:780px;display:flex;gap:40px}
 .cover .meta p{font-size:26px;color:var(--ink);letter-spacing:-.01em}.cover .meta p span{display:block;font-size:16px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--mute2);margin-bottom:8px}
 </style>
-<section class="slide cover" data-part="0" data-fx="cover">
-<div class="scene"><iframe id="coverApp" src="../?cover&amp;v=20261213135236" title="A pot being made on the wheel" tabindex="-1" aria-hidden="true"></iframe></div>
+<section class="slide cover" data-fx="cover">
+<div class="scene"><iframe id="coverApp" src="../?cover&amp;v=20261213140846" title="A pot being made on the wheel" tabindex="-1" aria-hidden="true"></iframe></div>
 <div class="fade"></div>
 <p class="logo" data-in>Paper Pottery Wheel</p>
 <h1 class="words">A day in my old ceramics studio, made of paper.</h1>
@@ -134,7 +134,7 @@ body.back{--dir:-1}
 <div class="txt"><p class="eyebrow" data-in>Why I made this</p>
 <h2 class="words">I miss making things with my hands.</h2>
 <p class="lede" data-in>I miss those days. I look at a screen all day now.<br>So I wanted to use my hands again, even on a laptop.<br>No wheel or kiln here, so my old tools became paper.</p></div>
-<figure class="photo" data-in><img src="img/grad-show.jpg?v=20261213135236" alt="My ceramics graduation show in Korea: white plates on a brown wall, cups, and seal stamps"><figcaption>My ceramics graduation show, Korea, 2017</figcaption></figure>
+<figure class="photo" data-in><img src="img/grad-show.jpg?v=20261213140846" alt="My ceramics graduation show in Korea: white plates on a brown wall, cups, and seal stamps"><figcaption>My ceramics graduation show, Korea, 2017</figcaption></figure>
 <aside>This is me when I was doing pottery for my bachelor's. I didn't know I would miss making pottery, because it was really hard physically back then. But now that I think about it, I sometimes miss those memories, since I mostly look at a screen all day. So I thought it would be fun to bring that memory back into the present, and to use my hands again, even if it's on a laptop. I can't bring a wheel or a kiln into this room, so I turned my old tools into paper cards.</aside>
 </section>
 
@@ -177,18 +177,18 @@ body.back{--dir:-1}
 <h2 class="title words" style="margin-top:22px">Each card is a tool.</h2>
 <div class="grid">
 <div class="cards">
-<div data-in><img src="img/tool-wheel.png?v=20261213135236" alt="Wheel dial card"></div>
-<div data-in><img src="img/tool-rib.png?v=20261213135236" alt="Rib card"></div>
-<div data-in><img src="img/tool-sponge.png?v=20261213135236" alt="Sponge card"></div>
-<div data-in><img src="img/tool-celadon.png?v=20261213135236" alt="Celadon glaze bucket card"></div>
+<div data-in><img src="img/tool-clay.png?v=20261213140846" alt="Clay card"></div>
+<div data-in><img src="img/tool-rib.png?v=20261213140846" alt="Rib card"></div>
+<div data-in><img src="img/tool-sponge.png?v=20261213140846" alt="Sponge card"></div>
+<div data-in><img src="img/tool-celadon.png?v=20261213140846" alt="Celadon glaze bucket card"></div>
 </div>
 <div class="ways">
-<div class="way" data-in><i>1</i><h3>Turn it</h3><p>Turn the wheel once and it keeps spinning.<br>Tilt the rib to shape the rim.</p></div>
+<div class="way" data-in><i>1</i><h3>Show it</h3><p>Show the clay on the wheel base,<br>and the wheel starts by itself.</p></div>
 <div class="way" data-in><i>2</i><h3>Hold it over</h3><p>Hold the sponge, the wire or a glaze<br>over the pot while it turns.</p></div>
-<div class="way" data-in><i>3</i><h3>Show it</h3><p>Show the clay, the kiln or the shelf<br>to move the day forward.</p></div>
+<div class="way" data-in><i>3</i><h3>Tilt it</h3><p>Tilt the rib left or right<br>to shape the rim.</p></div>
 </div>
 </div>
-<aside>So every card is one of my real tools, and you use it kind of the same way you'd use the real one. There are three ways. You turn it, like the wheel. You turn it once and it keeps spinning. Or the rib, you tilt it to shape the rim. You hold it over the pot, like the sponge, the wire or the glaze. Or you just show it, like the clay, the kiln or the shelf, and the day moves on. Okay, let me show you.</aside>
+<aside>So every card is one of my real tools, and you use it kind of the same way you'd use the real one. There are three ways. You just show it, like the clay. Once it's on the wheel base, the wheel starts spinning by itself. You hold it over the pot, like the sponge, the wire or the glaze. Or you tilt it, like the rib, to shape the rim. Okay, let me show you.</aside>
 </section>
 
 <!-- 9 live: the real app on the left, talking points on the right -->
@@ -208,12 +208,12 @@ body.back{--dir:-1}
 .lv li.on p{max-height:100px;opacity:1;margin-top:8px}
 </style>
 <section class="slide lv" data-part="3" data-live data-fx="live" data-steps="6">
-<div class="browser" data-in><div class="bar"><i></i><i></i><i></i><a class="url" href="../" target="_blank" rel="noopener">hyeeee.github.io/histories-of-interaction-design/final</a><a class="go" href="../" target="_blank" rel="noopener" title="Open the live site in a new tab" aria-label="Open the live site in a new tab"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></div><iframe data-src="../?v=20261213135236" allow="camera; microphone; autoplay; fullscreen" title="Paper Pottery Wheel, live"></iframe></div>
+<div class="browser" data-in><div class="bar"><i></i><i></i><i></i><a class="url" href="../" target="_blank" rel="noopener">hyeeee.github.io/histories-of-interaction-design/final</a><a class="go" href="../" target="_blank" rel="noopener" title="Open the live site in a new tab" aria-label="Open the live site in a new tab"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></div><iframe data-src="../?v=20261213140846" allow="camera; microphone; autoplay; fullscreen" title="Paper Pottery Wheel, live"></iframe></div>
 <div class="side">
 <h2 class="title words">Let me show you.</h2>
 <ol data-in>
 <li class="on"><h3>Drop the clay</h3><p>Show the clay card over the wheel base.</p></li>
-<li><h3>Start the wheel</h3><p>Turn the dial once. It keeps spinning.</p></li>
+<li><h3>The wheel starts</h3><p>It spins by itself once the clay is on.</p></li>
 <li><h3>Pull up and shape</h3><p>Bring the hands closer, then tilt the rib.</p></li>
 <li><h3>Cut it off</h3><p>The wire takes the day to 3 PM.</p></li>
 <li><h3>Flip, trim, stamp</h3><p>Upside down on the wheel, like in school.</p></li>
@@ -221,7 +221,7 @@ body.back{--dir:-1}
 <li><h3>Open the kiln</h3><p>Whole or cracked, it goes on the shelf.</p></li>
 </ol>
 </div>
-<aside>So this is the app. It follows one day in my old studio, from 9 in the morning to the next morning. First I drop the clay. Then I turn the wheel once, and it just keeps going. Now I bring my hands closer to pull the walls up, and I tilt the rib to shape the rim. Then I cut it off with the wire, and now it's 3 in the afternoon, so the light in the studio changes. I flip it upside down, trim the foot, and stamp my name on the bottom. Then I pour the celadon glaze on it, and put it in the kiln for the night. And the next morning, I open the door. Sometimes the foot cracks, and honestly the reasons are the real ones. Like I didn't trim the foot, or I didn't press the floor with the sponge, or the walls were too thin, or I opened the kiln too early. And even if you do everything right, it can still crack. That happened to me all the time in school, and it was so annoying. But whatever comes out goes on the shelf, cracks and all.</aside>
+<aside>So this is the app. It follows one day in my old studio, from 9 in the morning to the next morning. First I drop the clay, and the wheel just starts spinning by itself. Now I bring my hands closer to pull the walls up, and I tilt the rib to shape the rim. Then I cut it off with the wire, and now it's 3 in the afternoon, so the light in the studio changes. I flip it upside down, trim the foot, and stamp my name on the bottom. Then I pour the celadon glaze on it, and put it in the kiln for the night. And the next morning, I open the door. Sometimes the foot cracks, and honestly the reasons are the real ones. Like I didn't trim the foot, or I didn't press the floor with the sponge, or the walls were too thin, or I opened the kiln too early. And even if you do everything right, it can still crack. That happened to me all the time in school, and it was so annoying. But whatever comes out goes on the shelf, cracks and all.</aside>
 </section>
 
 <!-- 10 thanks -->
@@ -240,7 +240,7 @@ body.back{--dir:-1}
 <p class="logo" data-in>Paper Pottery Wheel</p>
 <h2 class="words">Thank you.</h2>
 <div class="links" data-in><a href="../" target="_blank" rel="noopener"><span>Site</span>hyeeee.github.io/histories-of-interaction-design/final</a><a href="../pottery-tool-cards.pdf" target="_blank" rel="noopener"><span>Cards</span>Print the tool cards</a><a href="https://github.com/Hyeeee/histories-of-interaction-design/tree/main/final" target="_blank" rel="noopener"><span>Code</span>github.com/Hyeeee/histories-of-interaction-design</a></div>
-<div class="ph" data-in><img src="img/scene-6.jpg?v=20261213135236" alt="A celadon vase in the open kiln"></div>
+<div class="ph" data-in><img src="img/scene-6.jpg?v=20261213140846" alt="A celadon vase in the open kiln"></div>
 <aside>So that's my project. For me it was kind of a way to bring a little bit of the studio back, even though I'm on a laptop all day. The site and the cards are both online, so you can try it too. Thank you.</aside>
 </section>
 
@@ -301,12 +301,14 @@ function loadLive(sl) {
   const f = sl && sl.querySelector('iframe[data-src]'); if (!f || f.src) return;
   f.src = f.dataset.src;
   // page-turn keys still work after you click into the app
-  f.addEventListener('load', () => { try { f.contentWindow.addEventListener('keydown', e => {
+  f.addEventListener('load', () => { if (slides[cur] === sl) setTimeout(() => demoTo(sl), 300); try { f.contentWindow.addEventListener('keydown', e => {
     if (e.key === 'PageDown' || e.key === 'ArrowRight') { e.preventDefault(); nextK(); }
     else if (e.key === 'PageUp' || e.key === 'ArrowLeft') { e.preventDefault(); prevK(); }
   }); } catch (_) {} });
 }
-FX.live = { step(k, sl) { sl.querySelectorAll('li').forEach((li, j) => li.classList.toggle('on', j === k)); } };
+// each step on the right plays that step in the app
+const demoTo = sl => { const f = sl.querySelector('iframe'); try { f.contentWindow.__demo && f.contentWindow.__demo(+(sl.dataset.at || 0)); } catch (_) {} };
+FX.live = { step(k, sl) { sl.querySelectorAll('li').forEach((li, j) => li.classList.toggle('on', j === k)); if (sl.classList.contains('open') || cur === slides.indexOf(sl)) demoTo(sl); } };
 document.querySelectorAll('.lv li').forEach((li, j) => li.addEventListener('click', e => { e.stopPropagation(); setStep(li.closest('.slide'), j); }));
 
 // steps and progress

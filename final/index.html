@@ -133,7 +133,6 @@ body.shelfing #title,body.shelfing #dock,body.shelfing #keys,body.shelfing #cam,
   <ol id="steps">
     <li class="ch" data-c="0">9:00 AM · Throwing</li>
     <li data-s="clay"><span class="dot"></span>Clay<small>drop</small></li>
-    <li data-s="wheel"><span class="dot"></span>Wheel<small>turn once</small></li>
     <li data-s="hands"><span class="dot"></span>Hands<small>lift</small></li>
     <li data-s="sponge" class="opt"><span class="dot"></span>Sponge<small>press</small></li>
     <li data-s="rib" class="opt"><span class="dot"></span>Rib<small>tilt</small></li>
@@ -163,7 +162,6 @@ body.shelfing #title,body.shelfing #dock,body.shelfing #keys,body.shelfing #cam,
   <h3>No camera? Hold a key or a button</h3>
   <div class="grid">
     <button data-k="1">Clay<b>1</b></button>
-    <button data-k="2">Wheel<b>2</b></button>
     <button data-k="3">Hands<b>3</b></button>
     <button data-k="s">Sponge<b>S</b></button>
     <button data-k="4">Rib narrow<b>4</b></button>
@@ -2026,10 +2024,8 @@ function step(dt, now, rawDt) {
   if (free && use.clay && !S.clay && ch === 0) { S.clay = true; S.drop = 0; clay.visible = true; lastKey = ''; }
   if (S.clay && S.drop < 1) { S.drop = Math.min(1, S.drop + dt * 1.6); if (S.drop >= 0.55 && S.drop - dt * 1.6 < 0.55) thud(); }
 
-  // wheel: turning the dial kicks the wheel, it slows down by itself
   const wheelOk = free && (ch === 0 || ch === 1);
-  // electric wheel: one turn of the dial switches the motor on, and it keeps spinning
-  if (wheelOk && use.wheel > 0.15 && (ch === 0 ? S.clay : S.flip >= 1)) S.motor = true;
+  if (wheelOk && (ch === 0 ? S.clay && S.drop >= 1 : S.flip >= 1)) S.motor = true;   // no wheel card: the wheel starts by itself once the clay is on
   S.speed = clamp(S.speed + (S.motor ? dt * 1.2 : -dt * 0.6), 0, 1);
   if (ch === 0 && S.clay && S.speed > 0.25) S.center = Math.min(1, S.center + dt * 0.45 * S.speed);
 
@@ -2134,22 +2130,22 @@ function sayHint(ch, can) {
     if (!S.clay && use.clayOff) return say('Move the clay onto the wheel base');
     if (!S.clay) return say(use.wheel || use.hands || use.glaze || use.kiln ? 'Put the clay on the wheel first' : 'Drop the clay card on the wheel base');
     if (use.glaze || use.kiln || use.trim || use.stamp) return say('Still wet. Finish throwing, then cut the pot off with the wire');
-    if (use.ribT !== null && !can.canRib) return say(!S.shaped ? 'Pull the walls up with the hands first, then use the rib' : 'Turn the wheel card once (or press 2) to start the wheel, then use the rib');
-    if (use.hands > 0 && !can.canPull) return say(S.center < 0.6 ? 'Center the clay first: turn the wheel card once (or press 2)' : 'Wait for the wheel to get up to speed');
+    if (use.ribT !== null && !can.canRib) return say(!S.shaped ? 'Pull the walls up with the hands first, then use the rib' : 'Wait for the wheel to get up to speed, then use the rib');
+    if (use.hands > 0 && !can.canPull) return say(S.center < 0.6 ? 'The clay is still centering. One moment' : 'Wait for the wheel to get up to speed');
     if (use.ribT !== null && can.canRib) return say(use.ribT > 0.15 ? (S.flareT >= 2 ? 'As wide as it goes. A flat plate' : S.flareT > 1.2 ? 'Opening it out into a plate...' : 'Widening the rim. Keep going for a wide plate') : use.ribT < -0.15 ? (S.flareT <= -1 ? 'As narrow as it goes' : 'Narrowing the neck...') : 'Tilt the rib left to narrow, right to widen');
     if (use.sponge && !can.canSponge) return say(S.center < 0.6 ? 'Center the clay before you press the floor' : 'Wait for the wheel to get up to speed');
     if (use.sponge) return say(S.sponge < 1 ? 'Pressing the floor down so it won\'t crack later' : 'The floor is compressed');
     if (use.wire && !S.shaped) return say('Throw the pot first, then cut it off');
     if (use.wire) return say('Pulling the wire under the pot...');
-    if (S.center < 0.6) return say(S.motor ? 'The wheel is running. The clay is centering...' : 'Turn the wheel card once to start the wheel');
+    if (S.center < 0.6) return say('The wheel is running. The clay is centering...');
     if (!S.shaped) return say(use.hands ? 'Keep lifting slowly' : 'Hold the hands card and lift it toward the camera');
     return say('Press the floor with the sponge, shape the rim with the rib, or cut it off with the wire');
   }
   if (ch === 1) {
-    if (use.trim && !can.canTrim) return say('Turn the wheel card once to start the wheel, then trim the foot');
+    if (use.trim && !can.canTrim) return say('Wait for the wheel to start, then trim the foot');
     if (use.trim) return say(S.trim < 1 ? 'Trimming the foot ring...' : 'The foot is trimmed');
     if (use.stamp) return say(S.stamp < 1 ? 'Pressing your stamp...' : 'Signed');
-    return say(S.flip < 1 ? 'Turning the pot upside down on the wheel...' : (S.motor ? 'Trim the foot' : 'Turn the wheel card once to start the wheel and trim the foot') + ', press your stamp on the bottom, or reach for a glaze');
+    return say(S.flip < 1 ? 'Turning the pot upside down on the wheel...' : 'Trim the foot' + ', press your stamp on the bottom, or reach for a glaze');
   }
   if (ch === 2) {
     if (use.glaze && S.cover < 1) return say('Pouring ' + GLAZES[use.glaze].name);
@@ -2314,7 +2310,7 @@ if (/[?&]cover\b/.test(location.search)) {
     canvas.style.opacity = phase === 7 ? 0 : 1;
     if (phase === 0) { if (t > 0.6) next(); }
     else if (phase === 1) { held.add('1'); if (S.clay && S.drop >= 1) next(); }                // drop the clay
-    else if (phase === 2) { held.add('2'); if (S.motor || t > 1) next(); }                       // one turn: the motor runs
+    else if (phase === 2) { if (S.motor || t > 1) next(); }                                      // the wheel starts by itself
     else if (phase === 3) { if (S.center >= 0.95 || t > 15) next(); }                            // the clay centres
     else if (phase === 4) { held.add('3'); if (S.pull >= 0.86 || t > 20) next(); }               // hands pull the walls up
     else if (phase === 5) { held.add('4'); if (S.flare < -0.8 || t > 6) next(); }                // rib narrows the neck
@@ -2327,6 +2323,47 @@ if (/[?&]cover\b/.test(location.search)) {
     else if (phase === 7) { if (t > 1.1) { reset(); phase = 0; since = now; } }                  // fade out, start again
     requestAnimationFrame(drive);
   })();
+}
+// ------------------------------------------------------------
+// 14. Slide demo: the deck's step list plays each step of the day
+//     window.__demo(k) plays steps up to k; going back starts a new day
+// ------------------------------------------------------------
+{
+  const mine = new Set();                               // keys the demo is holding this frame
+  const press1 = k => { mine.add(k); held.add(k); };
+  const STEPS = [
+    [() => { press1('1'); return S.clay && S.drop >= 1; }],                                           // 0 drop the clay
+    [() => S.motor, () => S.center >= 0.95],                                                           // 1 the wheel starts by itself
+    [() => { press1('3'); return S.pull >= 0.86; }, () => { press1('4'); return S.flare < -0.6; }],     // 2 pull up, shape the rim
+    [() => { press1('c'); return S.chapter === 1 && !busy(); }],                                       // 3 cut it off
+    [() => S.flip >= 1, () => S.motor,
+     () => { press1('t'); return S.trim >= 1; }, () => { press1('n'); return S.stamp >= 1; }],        // 4 flip, trim, stamp
+    [() => { press1('6'); return S.chapter === 2 && !busy() && S.cover >= 0.85; },
+     () => { press1('9'); return S.chapter === 3 && !busy() && S.fire > 0.3; }],                       // 5 glaze, then fire
+    [() => { press1('9'); return S.revealed; }],                                                       // 6 finish the firing, open the kiln
+  ];
+  let target = -1, step = 0, sub = 0, since = 0, active = false, keptInt = 0;
+  const begin = () => { const b = document.getElementById('begin'); if (b && document.getElementById('intro')) b.click(); };
+  window.__demo = k => {
+    begin();
+    if (k < target) { mine.forEach(x => held.delete(x)); mine.clear(); newDay(); step = 0; sub = 0; }
+    target = k; since = performance.now() / 1000;
+    if (!active) { active = true; requestAnimationFrame(tick); }
+  };
+  function tick() {
+    const now = performance.now() / 1000;
+    mine.forEach(x => held.delete(x)); mine.clear();
+    if (step === 6) S.interrupts = Math.min(S.interrupts, keptInt);   // the pause between steps 5 and 6 doesn't count as opening the kiln
+    if (step <= target && step < STEPS.length) {
+      const fns = STEPS[step];
+      if (fns[sub]() || now - since > 60) {             // done, or stuck: move on
+        sub++; since = now;
+        if (sub >= fns.length) { sub = 0; step++; if (step === 6) keptInt = S.interrupts; }
+      }
+    }
+    if (step >= STEPS.length) { mine.forEach(x => held.delete(x)); mine.clear(); active = false; return; }
+    requestAnimationFrame(tick);
+  }
 }
 window.__S = S; window.__shelf = () => shelfRecs; window.__useStream = useStream;
 </script>

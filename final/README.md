@@ -14,7 +14,7 @@ The app is one day in the studio, told in five parts. The light through the stud
 
 | Time | What you do | Tool cards |
 | --- | --- | --- |
-| 9:00 AM · Throwing | Drop the clay, start the wheel, pull the walls up, press the floor, shape the rim, cut it off the wheel | Clay, Wheel dial, Hands, Sponge, Rib, Wire |
+| 9:00 AM · Throwing | Drop the clay, the wheel starts by itself, pull the walls up, press the floor, shape the rim, cut it off the wheel | Clay, Hands, Sponge, Rib, Wire |
 | 3:00 PM · Leather hard | The pot goes upside down on the wheel. Trim the foot ring and stamp your name on the bottom | Trimming tool, Name stamp |
 | A week later · Glazing | The pot is bisque fired. Pour a glaze | Celadon, Snow white, Tenmoku |
 | 11:00 PM · Firing | Carry the pot to the kiln, set it on the shelf, close the door and let it fire | Kiln |
@@ -71,7 +71,6 @@ The phone only streams its camera to the computer over WebRTC (PeerJS), and the 
 | --- | --- | --- |
 | Wheel base | 10 | Lay it in front of the camera |
 | Clay | 11 | Show it |
-| Wheel (speed dial) | 12 | Turn it once. Like an electric wheel, it keeps spinning until you cut the pot off |
 | Hands | 13 | Bring it closer to the camera |
 | Rib | 14 | Tilt it left to narrow the neck, right to widen the rim. Keep it tilted right to open the pot into a wide, flat plate |
 | Celadon / Snow white / Tenmoku | 15 / 16 / 17 | Hold it over the pot |
