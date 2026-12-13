@@ -7,49 +7,42 @@
 <meta name="description" content="Paper Pottery Wheel: a day in my old ceramics studio, made with paper tools. Histories of Interaction Design final by Marin Chung.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500&display=swap" rel="stylesheet">
 <style>
 /* VOICE  quiet, warm, a little nostalgic: a day in a school studio
    IDEA   each marker is a tool; the deck walks from the history to the wheel, then the live app
    PICTURE the paper tool cards themselves, and the live app in a browser frame
-   COLOUR  white #FFFFFF, ink #1D1D1F and grays only
-   TYPE    Jost only, one family for the whole deck
+   COLOUR  warm paper #F6F0E7, brown ink #2B211B, one clay tone; no dark slides
+   TYPE    Fraunces for headlines, DM Sans for everything else
    LAYOUT  1920x1080 design px, stretched to fill the window; 96px content padding all round; progress 28px from the edges */
-:root{--p:96px;--bar:63px;--paper:#FFFFFF;--ink:#1D1D1F;--ink2:#48484A;--mute:#6E6E73;--mute2:#86868B;--line:#D2D2D7;--line2:#E5E5EA;--g50:#F5F5F7;--g3:#AEAEB2;--ease:cubic-bezier(.2,.75,.2,1);--swoop:cubic-bezier(.7,0,.2,1)}
+:root{--p:96px;--bar:63px;--paper:#F6F0E7;--ink:#2B211B;--ink2:#4A3B31;--mute:#7A6A5E;--mute2:#9A897C;--line:#DCCFC0;--line2:#E9DFD2;--g50:#EFE6D9;--g3:#B8A898;--clay:#B5653F;--card:#FFFBF5;--serif:'Fraunces',Georgia,serif;--ease:cubic-bezier(.2,.75,.2,1);--swoop:cubic-bezier(.7,0,.2,1)}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);font-family:'Jost',system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
 body{transition:background .9s var(--swoop)}
-body.night{background:var(--ink)}
 p,h1,h2,h3{margin:0}
 .stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden}
-.night-sheet{position:absolute;inset:0;background:var(--ink);clip-path:inset(100% 0 0 0);transition:clip-path 1s var(--swoop)}
-body.night .night-sheet{clip-path:inset(0 0 0 0)}
 .eyebrow{font-size:22px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute2)}
-.title{font-size:72px;line-height:1.04;font-weight:500;letter-spacing:-.035em;text-wrap:balance}
+.title{font-family:var(--serif);font-size:76px;line-height:1.04;font-weight:400;letter-spacing:-.02em;text-wrap:balance}
 .lede{font-size:34px;line-height:1.35;color:var(--mute)}
 .pt{display:flex;flex-direction:column;gap:8px;padding-top:20px;border-top:2px solid var(--ink)}
 .pt h3{font-size:30px;font-weight:500;line-height:1.2;letter-spacing:-.015em}
 .pt p{font-size:24px;line-height:1.42;color:var(--mute)}
-.night .slide{color:#F5F5F7}
-.night .pt{border-color:#F5F5F7}.night .pt p,.night .lede{color:#B9B9BF}.night .eyebrow{color:var(--g3)}
 x-w{display:inline-block;white-space:pre}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body class="on-cover">
 <div class="stage" id="stage">
-<div class="night-sheet"></div>
 
 <style>
 /* chrome: progress and speaker notes */
 .progress{position:absolute;z-index:30;left:28px;right:28px;top:28px;display:flex;gap:12px;transition:opacity .6s var(--ease)}
 .seg{flex:1;display:flex;flex-direction:column-reverse;gap:10px;background:none;border:0;padding:0;cursor:pointer;text-align:left;font:inherit;color:var(--mute2)}
-.seg i{display:block;height:3px;border-radius:9px;background:rgba(29,29,31,.1);overflow:hidden}
+.seg i{display:block;height:3px;border-radius:9px;background:rgba(43,33,27,.12);overflow:hidden}
 .seg b{display:block;height:100%;width:0;background:var(--ink);transition:width .6s var(--ease)}
 .seg:focus,.seg:focus-visible{outline:none}.seg{-webkit-tap-highlight-color:transparent}
 .seg span{font-size:15px;font-weight:500;letter-spacing:-.01em;transition:color .4s}
 .seg.now span{color:var(--ink)}
-.night .seg i{background:rgba(245,245,247,.16)}.night .seg b{background:#F5F5F7}.night .seg.now span{color:#F5F5F7}
 .on-cover .progress,.on-end .progress{opacity:0;pointer-events:none}
 .notes{position:absolute;z-index:40;left:var(--p);right:var(--p);bottom:90px;background:rgba(29,29,31,.94);color:#F5F5F7;font-size:24px;line-height:1.5;padding:28px 36px;border-radius:6px;transform:translateY(20px);opacity:0;pointer-events:none;transition:.35s var(--ease)}
 .notes.on{opacity:1;transform:none}
@@ -72,15 +65,15 @@ body.back{--dir:-1}
 
 /* shared frames */
 .browser{position:relative;background:#fff;border-radius:12px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 30px 80px -30px rgba(29,29,31,.35),0 0 0 1px rgba(29,29,31,.08);overflow:hidden}
-.browser .bar{height:44px;display:flex;align-items:center;gap:8px;padding:0 18px;background:#F5F5F7;border-bottom:1px solid var(--line2)}
-.browser .bar i{width:12px;height:12px;border-radius:50%;background:#D2D2D7}
+.browser .bar{height:44px;display:flex;align-items:center;gap:8px;padding:0 18px;background:#EFE6D9;border-bottom:1px solid var(--line2)}
+.browser .bar i{width:12px;height:12px;border-radius:50%;background:#D8C8B6}
 .browser .bar span{margin:0 auto;font-size:16px;color:var(--mute);background:#fff;border-radius:6px;padding:4px 40px}
-.tile{background:#fff;border-radius:14px;box-shadow:0 20px 50px -16px rgba(29,29,31,.22);padding:26px;display:grid;place-items:center}
+.tile{background:var(--card);border-radius:14px;box-shadow:0 20px 50px -18px rgba(90,55,30,.25);padding:26px;display:grid;place-items:center}
 .tile img{display:block;max-width:100%;max-height:100%}
 /* numbered points: the number sits in a circle beside each title */
 .nums{counter-reset:tp;display:flex;flex-direction:column;gap:40px}
 .nums .pt{border-top:0;padding-top:0;display:grid;grid-template-columns:32px 1fr;column-gap:16px;row-gap:8px;counter-increment:tp}
-.nums .pt::before{content:counter(tp);grid-row:1/3;width:32px;height:32px;margin-top:4px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
+.nums .pt::before{content:counter(tp);grid-row:1/3;width:32px;height:32px;margin-top:4px;border-radius:50%;background:var(--clay);color:#fff;display:grid;place-items:center;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
 .nums .pt h3,.nums .pt p{grid-column:2}
 .nums .pt h3{line-height:40px}
 </style>
@@ -94,8 +87,8 @@ body.back{--dir:-1}
 <style>
 .cover{padding:var(--p)}
 .cover .logo{position:absolute;z-index:2;left:var(--p);top:var(--p);font-size:44px;font-weight:500;letter-spacing:-.04em}
-.cover h1{position:absolute;z-index:2;left:var(--p);top:330px;width:820px;font-size:124px;line-height:.94;font-weight:500;letter-spacing:-.05em}
-.cover .meta{position:absolute;z-index:2;left:var(--p);bottom:var(--p);display:flex;gap:64px}
+.cover h1{position:absolute;z-index:2;left:var(--p);top:330px;width:760px;font-size:108px;line-height:.98;font-weight:300;letter-spacing:-.03em;font-family:var(--serif)}
+.cover .meta{position:absolute;z-index:2;left:var(--p);bottom:var(--p);width:780px;display:flex;gap:40px}
 .cover .meta p{font-size:26px;color:var(--ink);letter-spacing:-.01em}.cover .meta p span{display:block;font-size:16px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--mute2);margin-bottom:8px}
 /* cover: the paper tools in two straight columns drifting upward, cut cleanly at the slide edges */
 .cover .tilt{position:absolute;right:var(--p);top:0;bottom:0;width:904px;clip-path:inset(0 -120px);pointer-events:none}
@@ -103,68 +96,52 @@ body.back{--dir:-1}
 .cover.open .tw{opacity:1}
 .cover .tc{position:absolute;top:0;left:0;width:440px;display:flex;flex-direction:column;gap:18px;animation:tdrift 70s linear infinite}
 .cover .tc+.tc{left:464px;animation-duration:84s;animation-delay:-30s}
-.cover .tc .tile{padding:34px}
-.cover .tc .tile img{max-height:320px}
+.cover .shot{border-radius:14px;overflow:hidden;box-shadow:0 20px 50px -18px rgba(90,55,30,.3)}
+.cover .shot img{display:block;width:100%;aspect-ratio:640/620;object-fit:cover}
 @keyframes tdrift{from{transform:translateY(0)}to{transform:translateY(-50%)}}
 </style>
 <section class="slide cover" data-part="0">
 <p class="logo" data-in>Paper Pottery Wheel</p>
 <h1 class="words">A day in my old ceramics studio, made of paper.</h1>
-<div class="meta" data-in><p><span>By</span>Marin Chung</p><p><span>Class</span>Histories of Interaction Design · Final</p><p><span>Date</span>December 2026</p></div>
+<div class="meta" data-in><p><span>By</span>Marin Chung</p><p><span>Class</span>Histories of Interaction Design</p><p><span>Date</span>December 2026</p></div>
 <div class="tilt" aria-hidden="true"><div class="tw" id="tilt"></div></div>
 <aside>Hi everyone. My final project is called Paper Pottery Wheel. It’s a pottery wheel on the screen that you use with paper tools. Every tool is a printed card with an ArUco marker on it, and the webcam reads them.</aside>
 </section>
 
 <!-- 2 why (night) -->
 <style>
-.why h2{font-size:124px;line-height:.98;font-weight:500;letter-spacing:-.05em;width:1300px;margin-top:120px}
+.why h2{font-family:var(--serif);font-size:128px;line-height:1;font-weight:300;letter-spacing:-.03em;width:1300px;margin-top:120px}
 .why .lede{width:1080px;margin-top:64px}
 </style>
-<section class="slide why" data-part="0" data-night>
+<section class="slide why" data-part="0">
 <p class="eyebrow" data-in>Why I made this</p>
 <h2 class="words">I miss making things with my hands.</h2>
 <p class="lede" data-in>I studied ceramics for my bachelor’s in Korea. Now almost everything I make is software. I wanted the wet clay, the slow wheel and the wait for the kiln back.</p>
 <aside>A little background first. I studied ceramics for my bachelor’s in Korea, so I spent a lot of my twenties at the wheel. These days almost everything I make is software. I sit at a laptop, I click, I type. At some point I realized I missed it. The wet clay, how slow the wheel is, waiting a whole night for the kiln. So I wanted to bring that memory back, but with the tools we’ve been using in this class.</aside>
 </section>
 
-<!-- 3 history: a timeline that draws itself -->
+<!-- 3 history of the idea: three steps, each leading to the next -->
 <style>
-.hist .line{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:40px}
-.hist .line::before{content:"";position:absolute;left:0;right:0;top:15px;height:2px;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform 1.6s cubic-bezier(.65,0,.35,1) .5s}
-.hist.open .line::before{transform:none}
-.hist .yr{position:relative;padding-top:64px}
-.hist .yr::before{content:"";position:absolute;left:0;top:6px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px var(--ink)}
-.hist .yr b{display:block;font-size:22px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--mute2);margin-bottom:18px}
-.hist .yr h3{font-size:36px;font-weight:500;line-height:1.12;letter-spacing:-.02em;margin-bottom:16px}
-.hist .yr p{font-size:24px;line-height:1.42;color:var(--mute)}
+.hist .flow{display:grid;grid-template-columns:1fr 90px 1fr 90px 1fr;column-gap:40px;align-items:start}
+.hist .flow .arr{height:2px;background:var(--ink);margin-top:20px;position:relative;transform:scaleX(0);transform-origin:left;transition:transform .9s cubic-bezier(.65,0,.35,1)}
+.hist .flow .arr::after{content:"";position:absolute;right:-2px;top:-6px;width:12px;height:12px;border-top:2px solid var(--ink);border-right:2px solid var(--ink);transform:rotate(45deg)}
+.hist.open .flow .arr{transform:none}
+.hist.open .flow .arr:nth-of-type(2){transition-delay:1.1s}.hist.open .flow .arr:nth-of-type(4){transition-delay:1.7s}
+.hist .st b{display:block;font-size:20px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--mute2);margin-bottom:22px}
+.hist .st h3{font-family:var(--serif);font-size:48px;font-weight:400;line-height:1.08;letter-spacing:-.02em;margin-bottom:20px}
+.hist .st p{font-size:26px;line-height:1.42;color:var(--mute);max-width:440px}
+.hist .st.me h3{color:var(--clay)}
 </style>
 <section class="slide hist body-sl" data-part="1">
 <h2 class="title words" style="margin-top:22px">Where the idea comes from.</h2>
-<div class="line">
-<div class="yr" data-in><b>1991</b><h3>Ubiquitous computing</h3><p>Mark Weiser: the best computers disappear into everyday things.</p></div>
-<div class="yr" data-in><b>1991–93</b><h3>DigitalDesk</h3><p>Pierre Wellner: a camera over a real desk reacts to paper on it.</p></div>
-<div class="yr" data-in><b>1997</b><h3>Tangible Bits</h3><p>Ishii and Ullmer, MIT Media Lab: digital information you can hold.</p></div>
-<div class="yr" data-in><b>2014</b><h3>ArUco markers</h3><p>A printed square tells a camera an ID, a position and a turn.</p></div>
-<div class="yr" data-in><b>This semester</b><h3>Paper markers</h3><p>Our week 3 paper controllers and Clement Zheng’s printed paper markers.</p></div>
+<div class="flow">
+<div class="st" data-in><b>1991 · Mark Weiser</b><h3>Computers that disappear</h3><p>The best computer hides inside things you already know how to use.</p></div>
+<i class="arr"></i>
+<div class="st" data-in><b>This semester · Paper markers</b><h3>Paper you can read</h3><p>A printed marker turns a piece of paper into something a camera understands.</p></div>
+<i class="arr"></i>
+<div class="st me" data-in><b>2026 · My prototype</b><h3>My old pottery tools</h3><p>The things I already know how to use are a rib, a sponge, a wire. So I printed them.</p></div>
 </div>
-<aside>The idea goes back to a few projects we looked at this semester. In 1991, Mark Weiser wrote “The Computer for the 21st Century.” His point was that the best computers disappear into everyday things. Around the same time, Pierre Wellner built the DigitalDesk. He put a camera over a real desk, and the computer reacted to the paper on it. In 1997, Hiroshi Ishii and Brygg Ullmer at the MIT Media Lab wrote about Tangible Bits: grabbing digital information through physical objects. Then fiducial markers like ArUco made this cheap. And in week 3 we made paper controllers, and read Clement Zheng’s work on printed paper markers.</aside>
-</section>
-
-<!-- 4 what I took from each -->
-<style>
-.took .wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:56px 64px}
-</style>
-<section class="slide took body-sl" data-part="1">
-<h2 class="title words" style="margin-top:22px">What I took from each.</h2>
-<div class="wrap">
-<div class="pt" data-in><h3>Weiser</h3><p>The interface is a tool you already know how to hold.</p></div>
-<div class="pt" data-in><h3>DigitalDesk</h3><p>The setup: a camera, a table and paper.</p></div>
-<div class="pt" data-in><h3>Tangible Bits</h3><p>One card, one action. The rib shapes the rim. The wire cuts the pot off.</p></div>
-<div class="pt" data-in><h3>Fiducial markers</h3><p>Rotation for the wheel and rib, size for the hands, showing the card for the rest.</p></div>
-<div class="pt" data-in><h3>Seamful design</h3><p>The camera view stays on screen, and the app says why a tool isn’t working yet.</p></div>
-<div class="pt" data-in><h3>Ceramics</h3><p>The real order of a day at the wheel, and the real reasons a pot cracks.</p></div>
-</div>
-<aside>So here’s what I took from each one. From Weiser, the interface should be something you already know how to hold. From the DigitalDesk, the setup: a camera, a table and paper. From Tangible Bits, one card for one action. From the markers, three kinds of input: rotation, size, and just showing the card. From our seamful design lecture, I kept the seams visible. And from my own ceramics background, the real order of the day and the real reasons a pot cracks.</aside>
+<aside>Here’s where the idea comes from. In 1991, Mark Weiser wrote that the best computers disappear into the things we already know how to use. This semester, we worked with paper markers, and we read Clement Zheng’s printed paper markers. A printed square turns a piece of paper into something a camera can read. So I asked: what are the things I already know how to use? For me, that’s my old pottery tools. A rib, a sponge, a wire. So I printed them, and each one became a marker.</aside>
 </section>
 
 <!-- 5 concept: three ways a card is read, each shown moving -->
@@ -202,19 +179,6 @@ body.back{--dir:-1}
 <aside>So the main idea is simple. Each marker is a tool. You show a card to the camera and you use it like the real thing. You turn the wheel card once to start the wheel. You bring the hands card closer to pull the walls up. You tilt the rib to change the shape. Everything else, you just show.</aside>
 </section>
 
-<!-- 6 the cards -->
-<style>
-.cards .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:22px}
-.cards .tile{height:260px;padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.cards .tile img{max-height:170px}
-.cards .tile span{display:block;margin-top:16px;font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute2)}
-</style>
-<section class="slide cards body-sl" data-part="2">
-<h2 class="title words" style="margin-top:22px">14 cards, drawn like my old tools.</h2>
-<div class="grid" id="cardGrid"></div>
-<aside>These are the cards. There are 14 of them: clay, the wheel, hands, a sponge, a rib, a wire, a trimming tool, a name stamp, three glazes, a kiln and a shelf, plus the wheel base that sits in front of the camera. I drew each one to look like the tools I actually used in school. The marker is printed right on the tool, so it still reads as a sponge or a bucket of glaze, not just a black square.</aside>
-</section>
-
 <!-- 7 a day in the studio: the sky changes with each step -->
 <style>
 .day .sky{height:150px;border-radius:10px;margin-bottom:56px;background:#DCE8F6;position:relative;overflow:hidden;transition:background 1.2s var(--swoop)}
@@ -236,87 +200,61 @@ body.back{--dir:-1}
 <div class="pt"><h3><b>11:00 PM</b>Firing</h3><p>Into the kiln. The door closes for the night.</p></div>
 <div class="pt"><h3><b>Next morning</b>Opening</h3><p>Open the door. Every piece goes on the shelf.</p></div>
 </div>
-<p class="note">The order matters, like real pottery.</p>
+<p class="note">The order matters, like real pottery. And the kiln decides.</p>
 </div>
-<aside>The app follows one day in the studio, in five parts. At 9 in the morning you throw the pot. At 3 in the afternoon it’s leather hard, so you flip it upside down, trim the foot and stamp your name on the bottom. That’s how we actually did it. A week later it’s bisque fired and you glaze it. At 11 at night it goes into the kiln. And the next morning you open the door. The light in the studio changes with the time of day, and the order matters, like real pottery.</aside>
-</section>
-
-<!-- 8 the kiln decides (night) -->
-<style>
-.kiln h2{font-size:108px;line-height:.98;font-weight:500;letter-spacing:-.05em;width:1300px}
-.kiln .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:48px;margin-top:110px}
-.kiln .pt h3{font-size:28px}
-.kiln .odds{position:absolute;right:var(--p);top:calc(var(--bar) + var(--p));text-align:right}
-.kiln .odds b{display:block;font-size:150px;font-weight:300;letter-spacing:-.05em;line-height:1;color:#F5F5F7;font-variant-numeric:tabular-nums}
-.kiln .odds span{font-size:18px;letter-spacing:.06em;text-transform:uppercase;color:var(--g3)}
-.kiln .note{position:absolute;left:var(--p);bottom:var(--p);font-size:30px;font-weight:500;color:#F5F5F7}
-.kiln .glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(50% 60% at 80% 100%,rgba(255,110,40,.28),transparent 70%);opacity:0;transition:opacity 2s ease .6s}
-.kiln.open .glow{opacity:1;animation:flick 3s ease-in-out 2.6s infinite alternate}
-@keyframes flick{to{opacity:.6}}
-</style>
-<section class="slide kiln" data-part="2" data-night data-fx="kiln">
-<div class="glow"></div>
-<p class="eyebrow" data-in>The kiln decides</p>
-<h2 class="words" style="margin-top:40px">You never know until you open the door.</h2>
-<div class="odds" data-in><b id="odds">74%</b><span>Chance of a cracked foot</span></div>
-<div class="grid">
-<div class="pt" data-in><h3>Foot never trimmed</h3><p>The bottom stays thick, and it shrinks unevenly.</p></div>
-<div class="pt" data-in><h3>Floor not pressed</h3><p>No sponge on the floor while it spins.</p></div>
-<div class="pt" data-in><h3>Walls too thin</h3><p>Pulled very tall, or pushed far out of line.</p></div>
-<div class="pt" data-in><h3>Door opened mid-firing</h3><p>The firing is interrupted, and the pot pays for it.</p></div>
-</div>
-<p class="note" data-in>Do everything right and the chance drops, but never to zero.</p>
-<aside>This part is my favorite, and honestly the most realistic one. When you open the kiln, the foot of your pot might be cracked. It happened to me all the time, and it was always so frustrating. The reasons in the app are the real reasons: you didn’t trim the foot, you didn’t press the floor with the sponge, you pulled the walls too thin, or you opened the kiln in the middle of the firing. If you do everything right, the chance gets low, but it never goes to zero. Sometimes the kiln just decides. Every piece goes on your shelf, cracks and all. To me, that’s the seamful part. I didn’t hide the part you can’t control.</aside>
+<aside>The app follows one day in the studio, in five parts. At 9 in the morning you throw the pot. At 3 in the afternoon it’s leather hard, so you flip it upside down, trim the foot and stamp your name on the bottom. That’s how we actually did it. A week later it’s bisque fired and you glaze it. At 11 at night it goes into the kiln. And the next morning you open the door. The light in the studio changes with the time of day, and the order matters, like real pottery. And like a real kiln, it can crack your pot. I’ll show you that in the demo.</aside>
 </section>
 
 <!-- 9 live: the real app on the left, talking points on the right -->
 <style>
-.lv{display:flex;gap:72px;padding:calc(var(--bar) + var(--p)) var(--p) var(--p)}
+.lv{display:flex;gap:56px;padding:calc(var(--bar) + var(--p)) var(--p) var(--p)}
 .lv .browser{flex:1;display:flex;flex-direction:column}
 .lv .browser iframe{flex:1;width:100%;border:0;display:block;background:#fff}
-.lv .side{flex:0 0 520px;display:flex;flex-direction:column;justify-content:center;gap:44px}
-.lv .side .title{font-size:60px}
+.lv .side{flex:0 0 440px;display:flex;flex-direction:column;justify-content:center;gap:44px}
+.lv .side .title{font-size:58px}
 .lv ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;counter-reset:pt}
-.lv li{counter-increment:pt;display:grid;grid-template-columns:32px 1fr;column-gap:16px;padding:16px 0;cursor:pointer;opacity:.32;transition:opacity .5s var(--ease)}
-.lv li::before{content:counter(pt);grid-row:1;width:32px;height:32px;margin-top:4px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
+.lv li{counter-increment:pt;display:grid;grid-template-columns:32px 1fr;column-gap:16px;padding:11px 0;cursor:pointer;opacity:.32;transition:opacity .5s var(--ease)}
+.lv li::before{content:counter(pt);grid-row:1;width:32px;height:32px;margin-top:4px;border-radius:50%;background:var(--clay);color:#fff;display:grid;place-items:center;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
 .lv li h3,.lv li p{grid-column:2}
-.lv li h3{font-size:30px;font-weight:500;letter-spacing:-.02em;line-height:40px}
+.lv li h3{font-size:27px;font-weight:500;letter-spacing:-.02em;line-height:40px}
 .lv li p{font-size:23px;line-height:1.4;color:var(--mute);max-height:0;overflow:hidden;opacity:0;transition:max-height .6s var(--ease),opacity .5s var(--ease),margin .6s var(--ease)}
 .lv li.on{opacity:1}
 .lv li.on p{max-height:100px;opacity:1;margin-top:8px}
 </style>
-<section class="slide lv" data-part="3" data-live data-fx="live" data-steps="4">
+<section class="slide lv" data-part="3" data-live data-fx="live" data-steps="6">
 <div class="browser" data-in><div class="bar"><i></i><i></i><i></i><span>hyeeee.github.io/histories-of-interaction-design/final</span></div><iframe data-src="../" allow="camera; microphone; autoplay; fullscreen" title="Paper Pottery Wheel, live"></iframe></div>
 <div class="side">
 <h2 class="title words">Let me show you.</h2>
 <ol data-in>
 <li class="on"><h3>Drop the clay</h3><p>Show the clay card over the wheel base.</p></li>
-<li><h3>Start the wheel</h3><p>Turn the dial once. Hands up, then the rib.</p></li>
-<li><h3>Cut, flip and trim</h3><p>The wire takes it to the afternoon. Trim and stamp.</p></li>
-<li><h3>Glaze and fire</h3><p>Pour a glaze, then load the kiln for the night.</p></li>
-<li><h3>Open the door</h3><p>See what came out, then look at the shelf.</p></li>
+<li><h3>Start the wheel</h3><p>Turn the dial once. It keeps spinning.</p></li>
+<li><h3>Pull up and shape</h3><p>Bring the hands closer, then tilt the rib.</p></li>
+<li><h3>Cut it off</h3><p>The wire takes the day to 3 PM.</p></li>
+<li><h3>Flip, trim, stamp</h3><p>Upside down on the wheel, like in school.</p></li>
+<li><h3>Glaze and fire</h3><p>Pour celadon, then load the kiln for the night.</p></li>
+<li><h3>Open the kiln</h3><p>Whole or cracked, it goes on the shelf.</p></li>
 </ol>
 </div>
-<aside>Okay, let me show you. I drop the clay. I turn the wheel once and it keeps going. Now I pull the walls up, and shape the rim with the rib. The wire cuts it off, and it’s the afternoon: I flip it, trim the foot and stamp it. Then glaze, and into the kiln. And the next morning, we open the door.</aside>
+<aside>Okay, let me show you. I drop the clay. I turn the wheel once and it keeps going. Now I pull the walls up, and shape the rim with the rib. The wire cuts it off, and it’s the afternoon. I flip it upside down, trim the foot and stamp my name, the way we did it in school. Then I pour the glaze and load the kiln for the night. And the next morning, we open the door. Sometimes the foot cracks, for the same reasons it does in real life: an untrimmed foot, a floor I didn’t press, walls too thin, or opening the kiln too early. Whatever comes out goes on the shelf.</aside>
 </section>
 
 <!-- 10 thanks -->
 <style>
-.end h2{position:absolute;left:var(--p);top:360px;font-size:200px;line-height:.92;font-weight:500;letter-spacing:-.05em}
+.end h2{position:absolute;left:var(--p);top:340px;font-family:var(--serif);font-size:200px;line-height:.95;font-weight:300;letter-spacing:-.03em}
 .end .links{position:absolute;left:var(--p);top:680px;width:1100px;display:flex;flex-direction:column;gap:20px}
 .end .links a{display:flex;gap:32px;align-items:baseline;color:var(--ink);text-decoration:none;font-size:30px;white-space:nowrap;letter-spacing:-.02em}
 .end .links a span{width:120px;font-size:24px;color:var(--mute2)}
 .end .links a:hover{text-decoration:underline;text-underline-offset:6px}
 .end .logo{position:absolute;left:var(--p);top:var(--p);font-size:44px;font-weight:500;letter-spacing:-.04em}
-.end .ph{position:absolute;right:var(--p);top:var(--p);bottom:var(--p);width:600px;border-radius:4px;background:var(--g50);display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:40px;align-content:center}
-.end .ph img{width:100%;height:200px;object-fit:contain;transform:scale(.9);transition:transform 9s cubic-bezier(.2,.6,.2,1)}
+.end .ph{position:absolute;right:var(--p);top:var(--p);bottom:var(--p);width:600px;border-radius:6px;overflow:hidden}
+.end .ph img{width:100%;height:100%;object-fit:cover;transform:scale(1.08);transition:transform 9s cubic-bezier(.2,.6,.2,1)}
 .end.open .ph img{transform:none}
 </style>
 <section class="slide end">
 <p class="logo" data-in>Paper Pottery Wheel</p>
 <h2 class="words">Thank you.</h2>
 <div class="links" data-in><a href="../" target="_blank" rel="noopener"><span>Site</span>hyeeee.github.io/histories-of-interaction-design/final</a><a href="../pottery-tool-cards.pdf" target="_blank" rel="noopener"><span>Cards</span>Print the tool cards</a><a href="https://github.com/Hyeeee/histories-of-interaction-design/tree/main/final" target="_blank" rel="noopener"><span>Code</span>github.com/Hyeeee/histories-of-interaction-design</a></div>
-<div class="ph" data-in><img src="img/card-clay.png" alt=""><img src="img/card-dial.png" alt=""><img src="img/card-celadon.png" alt=""><img src="img/card-kiln.png" alt=""></div>
+<div class="ph" data-in><img src="img/scene-6.jpg" alt="A celadon vase in the open kiln"></div>
 <aside>That’s my project. For me, it was a way to get a little bit of the studio back, even while working on a laptop. The site and the cards are both online if you want to try it. Thank you.</aside>
 </section>
 
@@ -335,7 +273,7 @@ const fit = () => {
 fit(); addEventListener('resize', fit);
 
 const slides = [...document.querySelectorAll('.slide')];
-const PARTS = ['Why', 'History', 'Prototype', 'Live'];
+const PARTS = ['Why', 'History', 'Prototype', 'Demo'];
 const progress = document.getElementById('progress');
 const segs = PARTS.map((name, p) => {
   const idx = slides.map((s, i) => +s.dataset.part === p ? i : -1).filter(i => i >= 0);
@@ -367,12 +305,10 @@ let run = 0;
 const alive = t => t === run;
 const FX = {};
 
-// cover and cards slide: the tool cards (the cover's two columns are doubled so the upward drift loops without a seam)
-const CARDS = [['clay', 'Clay'], ['dial', 'Wheel'], ['hands', 'Hands'], ['sponge', 'Sponge'], ['rib', 'Rib'], ['wire', 'Wire'], ['trim', 'Trimming tool'],
-  ['stamp', 'Name stamp'], ['celadon', 'Celadon'], ['white', 'Snow white'], ['tenmoku', 'Tenmoku'], ['kiln', 'Kiln'], ['shelf', 'Shelf'], ['base', 'Wheel base']];
-const COLS = [CARDS.filter((_, k) => k % 2 === 0), CARDS.filter((_, k) => k % 2 === 1)];
-document.getElementById('tilt').innerHTML = COLS.map(c => `<div class="tc">${c.map(([id]) => `<div class="tile"><img src="img/card-${id}.png" alt=""></div>`).join('').repeat(2)}</div>`).join('');
-document.getElementById('cardGrid').innerHTML = CARDS.map(([id, name]) => `<div class="tile" data-in><img src="img/card-${id}.png" alt=""><span>${name}</span></div>`).join('');
+// cover: scenes from the app in two columns, each doubled so the upward drift loops without a seam
+const SCENES = [1, 2, 3, 4, 5, 6, 7];
+const COLS = [SCENES.filter(k => k % 2), SCENES.filter(k => !(k % 2))];
+document.getElementById('tilt').innerHTML = COLS.map(c => `<div class="tc">${c.map(k => `<div class="shot"><img src="img/scene-${k}.jpg" alt=""></div>`).join('').repeat(2)}</div>`).join('');
 
 // concept: one way of reading a card per step
 FX.con = { step(k, sl) { sl.querySelectorAll('.nums .pt').forEach((p, j) => p.classList.toggle('on', j === k)); } };
@@ -384,13 +320,6 @@ FX.day = { step(k, sl) {
   const [bg, x, sun] = SKY[k]; document.getElementById('sky').style.background = bg;
   const s = document.getElementById('sun'); s.style.left = x; s.style.background = sun;
   s.style.boxShadow = k === 3 ? '0 0 30px 6px rgba(160,180,230,.25)' : '0 0 60px 20px rgba(255,240,200,.6)';
-} };
-
-// kiln: the odds count down as each fix is made, and stop above zero
-FX.kiln = { start(t) {
-  const el = document.getElementById('odds'), seq = [74, 50, 40, 28, 14];
-  el.textContent = seq[0] + '%';
-  (async () => { await sleep(1600); for (const v of seq.slice(1)) { await sleep(900); if (!alive(t)) return; el.textContent = v + '%'; } })();
 } };
 
 // live: the real app in a frame; load it a slide early
@@ -437,7 +366,6 @@ function go(i, atEnd = false) {
   next.classList.add('open');
   cur = i;
   wordsIn(next, prev ? 420 : 250);
-  document.body.classList.toggle('night', next.hasAttribute('data-night'));
   document.body.classList.toggle('on-cover', i === 0);
   document.body.classList.toggle('on-end', i === slides.length - 1);
   loadLive(next); loadLive(slides[i + 1]);
