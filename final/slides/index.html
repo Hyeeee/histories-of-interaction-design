@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paper Pottery Wheel · Marin Chung</title>
+<style>
+@font-face{font-family:Geist;src:url(fonts/geist-sans-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Geist;src:url(fonts/geist-sans-latin-500-normal.woff2) format("woff2");font-weight:500}
+@font-face{font-family:Geist;src:url(fonts/geist-sans-latin-600-normal.woff2) format("woff2");font-weight:600}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#d9d9d6;font-family:Geist,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+/* every slide is drawn at 1280 x 720 and scaled to fit the window */
+#deck{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:0 0}
+.slide{position:absolute;inset:0;display:none;background:#fff;color:#111;padding:0 54px}
+.slide.on{display:block}
+.slide.off{background:#f7f7f5}
+.slide.dark{background:#111;color:#fff}
+.label{position:absolute;left:54px;top:40px;font-size:17px;font-weight:500;color:#777}
+.dark .label{color:#aaa}
+.foot{position:absolute;left:54px;right:54px;bottom:30px;display:flex;justify-content:space-between;font-size:15px;color:#888}
+.dark .foot{color:#999}
+.off .foot{color:#858c87;letter-spacing:.6px;text-transform:uppercase;font-size:14px}
+h1{font-size:76px;font-weight:500;letter-spacing:-1.6px;line-height:1.04}
+h2{font-size:60px;font-weight:500;letter-spacing:-1.2px;line-height:1.06}
+.sub{font-size:28px;line-height:1.38;color:#444;font-weight:400}
+.dark .sub{color:#eee}
+.small{font-size:21px;font-weight:500;color:#777}
+.dark .small{color:#999}
+.top{position:absolute;left:54px;top:126px;right:54px}
+.kicker{position:absolute;left:66px;top:52px;font-size:15px;letter-spacing:1.4px;text-transform:uppercase;color:#171717}
+/* cover */
+.cover h1{position:absolute;left:54px;top:250px;font-size:104px;letter-spacing:-2.6px}
+.cover .sub{position:absolute;left:316px;bottom:118px;font-size:27px;color:#171717;max-width:640px}
+/* timeline */
+.tl{position:absolute;left:54px;right:54px;top:300px;display:grid;grid-template-columns:repeat(5,1fr);gap:22px}
+.tl::before{content:"";position:absolute;left:0;right:0;top:9px;height:1px;background:#cfcfcf}
+.tl div{position:relative;padding-top:38px}
+.tl div::before{content:"";position:absolute;left:0;top:3px;width:13px;height:13px;border-radius:50%;background:#111}
+.tl b{display:block;font-size:17px;font-weight:500;color:#777;margin-bottom:10px}
+.tl strong{display:block;font-size:24px;font-weight:500;line-height:1.2;margin-bottom:10px}
+.tl span{font-size:17px;line-height:1.45;color:#555}
+/* two-column mapping */
+.map{position:absolute;left:54px;right:54px;top:250px;display:grid;grid-template-columns:1fr 1fr;column-gap:64px;row-gap:26px}
+.map div{border-top:1px solid #ddd;padding-top:14px}
+.map b{display:block;font-size:17px;font-weight:500;color:#777;margin-bottom:6px}
+.map p{font-size:22px;line-height:1.4;color:#222;font-weight:500}
+/* rows of inputs */
+.inputs{position:absolute;left:54px;top:368px;display:grid;grid-template-columns:repeat(3,320px);gap:36px}
+.inputs b{display:block;font-size:17px;font-weight:500;color:#999;margin-bottom:8px}
+.inputs p{font-size:22px;line-height:1.4;color:#eee}
+/* cards */
+.cards{position:absolute;left:54px;right:54px;top:262px;height:360px;display:flex;gap:28px}
+.cards div{flex:1;min-width:0;background:#f7f5f0;border-radius:8px;display:grid;place-items:center;padding:22px}
+.cards img{max-width:100%;max-height:316px;display:block}
+/* day */
+.day{position:absolute;left:54px;right:54px;top:280px;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid #ddd}
+.day div{padding:18px 18px 0 0}
+.day b{display:block;font-size:17px;font-weight:500;color:#777;margin-bottom:10px}
+.day strong{display:block;font-size:25px;font-weight:500;margin-bottom:10px}
+.day span{font-size:18px;line-height:1.45;color:#555}
+.note{position:absolute;left:54px;bottom:96px;font-size:24px;font-weight:500;color:#111}
+/* kiln */
+.why{position:absolute;left:54px;top:372px;display:grid;grid-template-columns:repeat(2,520px);column-gap:48px;row-gap:16px}
+.why p{font-size:22px;line-height:1.4;color:#eee;border-top:1px solid #333;padding-top:12px}
+.dark .note{color:#fff}
+/* demo */
+.demo{position:absolute;right:54px;top:120px;width:700px;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.12)}
+.link{font-size:22px;color:#111;font-weight:500;border-bottom:1.5px solid #111;text-decoration:none}
+#nav{position:fixed;right:16px;bottom:12px;font:13px Geist,Arial;color:#555;user-select:none;opacity:0;transition:opacity .3s}
+#nav:hover{opacity:1}
+#nav button{font:inherit;background:#fff;border:1px solid #bbb;border-radius:6px;padding:4px 10px;margin-left:4px;cursor:pointer}
+@media print{html,body{overflow:visible;background:#fff}#deck{position:static;transform:none!important}.slide{display:block;position:relative;page-break-after:always}#nav{display:none}}
+@page{size:1280px 720px;margin:0}
+</style>
+</head>
+<body>
+<div id="deck">
+
+<section class="slide off cover">
+  <div class="kicker">A day in the studio</div>
+  <h1>Paper Pottery<br>Wheel.</h1>
+  <p class="sub">A pottery wheel you use with paper tools. Each marker is a tool, and the webcam reads them.</p>
+  <div class="foot"><span>Paper Pottery Wheel &nbsp;/&nbsp; Marin Chung</span><span class="n"></span></div>
+</section>
+
+<section class="slide dark">
+  <div class="label">01 / Why</div>
+  <div class="top">
+    <h1>I miss making things<br>with my hands.</h1>
+    <p class="sub" style="margin-top:46px;max-width:880px">I studied ceramics for my bachelor's in Korea. Now almost everything I make is software. I wanted the wet clay, the slow wheel and the wait for the kiln back.</p>
+  </div>
+  <div class="foot"><span>Paper Pottery Wheel / Marin Chung</span><span class="n"></span></div>
+</section>
+
+<section class="slide">
+  <div class="label">02 / History</div>
+  <div class="top"><h2>Where the idea comes from</h2></div>
+  <div class="tl">
+    <div><b>1991</b><strong>Ubiquitous computing</strong><span>Mark Weiser: the best computers disappear into everyday things.</span></div>
+    <div><b>1991–93</b><strong>DigitalDesk</strong><span>Pierre Wellner: a camera over a real desk reacts to paper.</span></div>
+    <div><b>1997</b><strong>Tangible Bits</strong><span>Ishii and Ullmer, MIT Media Lab: digital information you can hold.</span></div>
+    <div><b>2014</b><strong>ArUco markers</strong><span>A printed square gives a camera an ID, a position and a turn.</span></div>
+    <div><b>This semester</b><strong>Paper markers</strong><span>Our week 3 paper controllers and Clement Zheng's printed paper markers.</span></div>
+  </div>
+  <div class="foot"><span>Paper Pottery Wheel / Marin Chung</span><span class="n"></span></div>
+</section>
+
+<section class="slide">
+  <div class="label">03 / From history to prototype</div>
+  <div class="top"><h2>What I took from each</h2></div>
+  <div class="map">
+    <div><b>Weiser</b><p>The interface is a tool you already know how to hold.</p></div>
+    <div><b>DigitalDesk</b><p>A camera, a table and paper.</p></div>
+    <div><b>Tangible Bits</b><p>One card, one action.</p></div>
+    <div><b>Fiducial markers</b><p>Rotation for the wheel and rib, size for the hands, showing the card for the rest.</p></div>
+    <div><b>Seamful design</b><p>The camera view stays on screen, and the app says why a tool isn't working yet.</p></div>
+  </div>
+  <div class="foot"><span>Paper Pottery Wheel / Marin Chung</span><span class="n"></span></div>
+</section>
+
+<section class="slide dark">
+  <div class="label">04 / Concept</div>
+  <div class="top">
+    <h1>Each marker<br>is a tool.</h1>
+  </div>
+  <div class="inputs">
+    <div><b>Turn it</b><p>Wheel: one turn starts the motor. Rib: tilt to shape the rim.</p></div>
+    <div><b>Bring it closer</b><p>Hands: the closer they come, the higher the walls go.</p></div>
+    <div><b>Show it</b><p>Clay, sponge, wire, trimming tool, stamp, glazes, kiln, shelf.</p></div>
+  </div>
+  <div class="foot"><span>Paper Pottery Wheel / Marin Chung</span><span class="n"></span></div>
+</section>
+
+<section class="slide">
+  <div class="label">05 / Tool cards</div>
+  <div class="top"><h2>14 cards, drawn like my old tools</h2><p class="small" style="margin-top:14px">The marker is printed on the tool, so it still reads as a sponge or a bucket of glaze.</p></div>
+  <div class="cards"><div><img src="img/cards-throwing.jpg" alt="Clay and wheel dial cards"></div><div><img src="img/cards-glaze.jpg" alt="Celadon and snow white glaze cards"></div></div>
+  <div class="foot"><span>Paper Pottery Wheel / Marin Chung</span><span class="n"></span></div>
+</section>
+
+<section class="slide">
+  <div class="label">06 / Story</div>
+  <div class="top"><h2>A day in the studio</h2></div>
+  <div class="day">
+    <div><b>9:00 AM</b><strong>Throwing</strong><span>Clay, wheel, hands, sponge, rib, then the wire to cut it off.</span></div>
+    <div><b>3:00 PM</b><strong>Leather hard</strong><span>Flip it upside down, trim the foot, stamp the bottom.</span></div>
+    <div><b>A week later</b><strong>Glazing</strong><span>Bisque fired. Celadon, snow white or tenmoku.</span></div>
+    <div><b>11:00 PM</b><strong>Firing</strong><span>Into the kiln. The door closes for the night.</span></div>
+    <div><b>Next morning</b><strong>Opening</strong><span>Open the door. Every piece goes on the shelf.</span></div>
+  </div>
+  <p class="note">The order matters, like real pottery.</p>
+  <div class="foot"><span>Paper Pottery Wheel / Marin Chung</span><span class="n"></span></div>
+</section>
+
+<section class="slide dark">
+  <div class="label">07 / The kiln decides</div>
+  <div class="top"><h1>You never know until<br>you open the door.</h1></div>
+  <div class="why">
+    <p>The foot was never trimmed, so the bottom stayed thick.</p>
+    <p>The floor wasn't pressed down with the sponge.</p>
+    <p>The walls were pulled too thin.</p>
+    <p>The kiln was opened in the middle of the firing.</p>
+  </div>
+  <p class="note">Do everything right and the chance drops, but never to zero.</p>
+  <div class="foot"><span>Paper Pottery Wheel / Marin Chung</span><span class="n"></span></div>
+</section>
+
+<section class="slide">
+  <div class="label">08 / Demo</div>
+  <div class="top" style="right:auto;width:420px">
+    <h2>Let me<br>show you.</h2>
+    <p class="sub" style="margin-top:28px;font-size:24px">Webcam on, cards in hand.</p>
+    <p style="margin-top:40px"><a class="link" href="../" target="_blank">Open the live site</a></p>
+  </div>
+  <img class="demo" src="img/app-throwing.jpg" alt="The app with a pot on the wheel">
+  <div class="foot"><span>Paper Pottery Wheel / Marin Chung</span><span class="n"></span></div>
+</section>
+
+<section class="slide off">
+  <div class="kicker">Thank you</div>
+  <h1 style="position:absolute;left:54px;top:250px">A little of the studio,<br>back on my laptop.</h1>
+  <p class="sub" style="position:absolute;left:54px;bottom:118px;font-size:22px;color:#171717">hyeeee.github.io/histories-of-interaction-design/final</p>
+  <div class="foot"><span>Paper Pottery Wheel &nbsp;/&nbsp; Marin Chung</span><span class="n"></span></div>
+</section>
+
+</div>
+<div id="nav"><span id="count"></span><button id="prev">←</button><button id="next">→</button></div>
+<script>
+const slides = [...document.querySelectorAll('.slide')], deck = document.getElementById('deck');
+const total = slides.length;
+slides.forEach((s, i) => s.querySelector('.n').textContent = String(i + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0'));
+let cur = Math.max(0, Math.min(total - 1, (parseInt(location.hash.slice(1)) || 1) - 1));
+function show(i) {
+  cur = Math.max(0, Math.min(total - 1, i));
+  slides.forEach((s, k) => s.classList.toggle('on', k === cur));
+  document.getElementById('count').textContent = (cur + 1) + ' / ' + total;
+  history.replaceState(null, '', '#' + (cur + 1));
+}
+function fit() {
+  const k = Math.min(innerWidth / 1280, innerHeight / 720);
+  deck.style.transform = `scale(${k}) translate(-50%, -50%)`;
+  deck.style.transform = `translate(${-640 * k}px, ${-360 * k}px) scale(${k})`;
+}
+addEventListener('resize', fit); fit(); show(cur);
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); show(cur + 1); }
+  if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); show(cur - 1); }
+  if (e.key === 'f') document.documentElement.requestFullscreen?.();
+});
+document.getElementById('next').onclick = () => show(cur + 1);
+document.getElementById('prev').onclick = () => show(cur - 1);
+deck.addEventListener('click', e => { if (!e.target.closest('a')) show(cur + 1); });
+</script>
+</body>
+</html>
