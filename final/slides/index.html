@@ -92,8 +92,8 @@ body.back{--dir:-1}
 <style>
 .cover{padding:var(--p)}
 .cover .scene{position:absolute;inset:0;overflow:hidden}
-.cover .scene{position:absolute;inset:0;overflow:hidden;background:#EDE7DE url(img/form-8.jpg) 60% 50%/cover no-repeat}
-.cover .scene iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease}
+.cover .scene{position:absolute;inset:0;overflow:hidden;background:#E9E4DD}
+.cover .scene iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;opacity:0;transition:opacity .6s ease}
 .cover .scene iframe.ready{opacity:1}
 .cover .fade{position:absolute;inset:0;background:linear-gradient(90deg,var(--paper) 0%,var(--paper) 30%,rgba(246,240,231,.88) 42%,rgba(246,240,231,.35) 56%,rgba(246,240,231,0) 66%)}
 .cover .logo{position:absolute;z-index:2;left:var(--p);top:var(--p);font-size:40px;font-weight:500;letter-spacing:-.03em}
@@ -102,7 +102,7 @@ body.back{--dir:-1}
 .cover .meta p{font-size:26px;color:var(--ink);letter-spacing:-.01em}.cover .meta p span{display:block;font-size:16px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--mute2);margin-bottom:8px}
 </style>
 <section class="slide cover" data-part="0" data-fx="cover">
-<div class="scene"><iframe id="coverApp" data-src="../?cover" title="A pot being made on the wheel" tabindex="-1" aria-hidden="true"></iframe></div>
+<div class="scene"><iframe id="coverApp" src="../?cover" title="A pot being made on the wheel" tabindex="-1" aria-hidden="true"></iframe></div>
 <div class="fade"></div>
 <p class="logo" data-in>Paper Pottery Wheel</p>
 <h1 class="words">A day in my old ceramics studio, made of paper.</h1>
@@ -246,8 +246,8 @@ const FX = {};
 
 // cover: the real app plays the pot being made, on a loop (index.html?cover)
 const coverApp = document.getElementById('coverApp');
-coverApp.addEventListener('load', () => setTimeout(() => coverApp.classList.add('ready'), 700));
-FX.cover = { start() { if (!coverApp.src) coverApp.src = coverApp.dataset.src; } };
+coverApp.addEventListener('load', () => coverApp.classList.add('ready'));
+
 
 // live: the real app in a frame; load it a slide early
 function loadLive(sl) {
