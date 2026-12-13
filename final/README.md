@@ -14,7 +14,7 @@ The app is one day in the studio, told in five parts. The light through the stud
 
 | Time | What you do | Tool cards |
 | --- | --- | --- |
-| 9:00 AM · Throwing | Drop the clay, the wheel starts by itself, pull the walls up, press the floor, shape the rim, cut it off the wheel | Clay, Hands, Sponge, Rib, Wire |
+| 9:00 AM · Throwing | Drop the clay, the wheel starts by itself, pull the walls up, press the floor, shape the rim, cut it off the wheel | Clay, your own hands, Sponge, Rib, Wire |
 | 3:00 PM · Leather hard | The pot goes upside down on the wheel. Trim the foot ring and stamp your name on the bottom | Trimming tool, Name stamp |
 | A week later · Glazing | The pot is bisque fired. Pour a glaze | Celadon, Snow white, Tenmoku |
 | 11:00 PM · Firing | Carry the pot to the kiln, set it on the shelf, close the door and let it fire | Kiln |
@@ -43,11 +43,21 @@ Every finished piece goes on a shelf in the studio, cracks and all. Hold up the 
 
 **Tangible Bits (Hiroshi Ishii and Brygg Ullmer, MIT Media Lab, 1997).** Ishii and Ullmer argued that digital information should be grasped and manipulated through physical objects. Each tool card is a small tangible handle for one action.
 
-**Fiducial markers (ArUco, 2014, and js-aruco).** Square black-and-white markers give the camera an exact ID, position, rotation and size. I use rotation for the wheel and rib, size for the hands, and presence for the other tools. This builds on our Week 3 paper controller and on Clement Zheng's *Printed Paper Markers*.
+**Fiducial markers (ArUco, 2014, and js-aruco).** Square black-and-white markers give the camera an exact ID, position, rotation and size. I use rotation for the wheel and rib and presence for the other tools. This builds on our Week 3 paper controller and on Clement Zheng's *Printed Paper Markers*.
 
 **Seamful design.** The camera view stays on screen and shows which tools it sees, and the hints say why a tool isn't working yet. The kiln is a seam I chose to keep: the result is not fully under your control, and the page explains what likely went wrong instead of hiding it.
 
 **And a much older history: the potter's wheel.** People have thrown pots on wheels for thousands of years. Korean celadon from the Goryeo dynasty is one of the glazes here. The gestures in this prototype are the same ones potters still use. The project asks what computers would feel like if they were built around these old, embodied skills instead of the mouse and keyboard.
+
+## Your own hands
+
+The hands are not a card anymore. Once a camera is on, MediaPipe hand tracking finds your real hands in the picture and the 3D hands on the wheel follow them.
+
+- Cup both hands around the clay and it centers faster.
+- Lift your hands slowly to pull the walls up. Each upward pass is one pull, so lower your hands and lift again for taller walls, like real throwing.
+- Move your hands closer together to narrow the pot, or apart to open it out.
+
+In front of a laptop, lifting means moving your hands up the picture. With the phone looking down from above, lifting means bringing your hands up toward the phone.
 
 ## Phone as a top-down camera
 
@@ -71,7 +81,7 @@ The phone only streams its camera to the computer over WebRTC (PeerJS), and the 
 | --- | --- | --- |
 | Wheel base | 10 | Lay it in front of the camera |
 | Clay | 11 | Show it |
-| Hands | 13 | Bring it closer to the camera |
+| Hands | 13 | Backup only. Your real hands do this now (see below). The card still works: bring it closer to the camera |
 | Rib | 14 | Tilt it left to narrow the neck, right to widen the rim. Keep it tilted right to open the pot into a wide, flat plate |
 | Celadon / Snow white / Tenmoku | 15 / 16 / 17 | Hold it over the pot |
 | Kiln | 18 | Hold it up to load the kiln and close the door. Keep it up until the firing finishes |
