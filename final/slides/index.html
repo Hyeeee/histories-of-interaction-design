@@ -399,10 +399,9 @@ window.__deck = { next: nextK, prev: prevK, go: i => go(i), get: () => ({ p: 'po
 // phone remote: press R for a 4-digit code, then open the remote on the phone and type it.
 // The remote is shared by all the final decks; this deck tells it to show the Paper Pottery Wheel script.
 { const REMOTE = 'serene-pegasus-cd10d3.netlify.app/deck/remote.html';
-  let code = null; try { code = localStorage.getItem('remoteRoom'); } catch (_) {}
-  if (!/^\d{4}$/.test(code || '')) { code = String(Math.floor(1000 + Math.random() * 9000)); try { localStorage.setItem('remoteRoom', code); } catch (_) {} }
+  const code = '2';   // each final deck has its own one-digit code: 1 Atmos, 2 Pottery, 3 stille, 4 Authenticity Works
   const ov = document.createElement('div'); ov.id = 'remoteCode';
-  ov.innerHTML = `<div><small>Phone remote</small><b>${code}</b><span>Open <u>${REMOTE}</u> on your phone and enter this code.</span><em id="rcState">Waiting for phone…</em></div>`;
+  ov.innerHTML = `<div><small>Phone remote</small><b>${code}</b><span>Open <u>${REMOTE}</u> on your phone and tap <b style="font:inherit;font-weight:700;letter-spacing:0;display:inline;margin:0">Paper Pottery Wheel</b>.</span><em id="rcState">Waiting for phone…</em></div>`;
   document.body.appendChild(ov);
   const st = document.createElement('style');
   st.textContent = `#remoteCode{position:fixed;inset:0;z-index:200;display:none;place-items:center;background:rgba(43,33,27,.35);backdrop-filter:blur(6px)}#remoteCode.on{display:grid}#remoteCode>div{background:#FFFBF5;border-radius:28px;padding:40px 56px;text-align:center;color:#2B211B;font-family:'DM Sans',system-ui,sans-serif;max-width:600px}#remoteCode small{display:block;font-size:16px;color:#8A7B6E;letter-spacing:.04em}#remoteCode b{display:block;font-size:96px;font-weight:600;letter-spacing:.12em;margin:6px 0 10px}#remoteCode span{display:block;font-size:18px;color:#5E4F44;line-height:1.5}#remoteCode em{display:block;margin-top:16px;font-style:normal;font-size:15px;color:#8A7B6E}#remoteCode.ok em{color:#4F8A3C}`;
